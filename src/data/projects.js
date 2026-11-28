@@ -96,7 +96,7 @@ export const projects = [
     name: "ESMO BD Group",
     projectType: "Client · Bangladesh · Food & Beverage Group Website",
     description:
-      "A bilingual corporate website for a Bangladeshi food and beverage group, presenting 24 products across 4 categories and 3 beverage brands. Currently on a staging preview ahead of launch.",
+      "A bilingual corporate website for a Bangladeshi food and beverage group, presenting 24 products across 4 categories and 3 beverage brands.",
     highlights: [
       "Product catalog with category, brand and product pages, 27 recipes, search and drink tools (finder quiz, compare, hydration calculator)",
       "English / Bangla toggle on fully static pages, per-category design tokens and CSS-only motion with no animation library",
@@ -105,7 +105,7 @@ export const projects = [
     languages:
       "Next.js | React | TypeScript | Tailwind CSS | Playwright | axe-core | i18n (EN / BN)",
     image: `${PUBLIC_URL}/images/projects/esmo-bd-group.jpg`,
-    deployedLink: "https://staging-esmobd.vercel.app/",
+    deployedLink: "https://esmo-bd.com/",
     sourceCodeLink: null,
   },
   {
