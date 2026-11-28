@@ -11,6 +11,23 @@ import { PUBLIC_URL } from "./paths";
 export const projects = [
   {
     category: "personal",
+    name: "Enjoying Mock",
+    projectType: "Full Stack · IELTS Mock Test Platform",
+    description:
+      "An IELTS practice platform covering all four modules, with 67 full Reading tests on a timed, computer-delivered exam screen, 46 Listening tests, 511 Writing questions and 123 Speaking cue cards.",
+    highlights: [
+      "Timed exam screen with highlighting and notes, server-side scoring, band estimates and answer review with evidence",
+      "Supabase Auth and PostgreSQL with row-level security; admin panel to import, validate and publish tests",
+      "Bangla explanations, band calculator and progress tracking; covered by Vitest and Playwright suites",
+    ],
+    languages:
+      "Next.js | React | TypeScript | Supabase | PostgreSQL | Tailwind CSS | Zod | Playwright",
+    image: `${PUBLIC_URL}/images/projects/enjoying-mock.jpg`,
+    deployedLink: "https://enjoying-mock.vercel.app/",
+    sourceCodeLink: null,
+  },
+  {
+    category: "personal",
     name: "Sunnah Cure",
     projectType: "Full Stack · Appointment Booking Platform",
     description:
@@ -73,6 +90,23 @@ export const projects = [
     image: `${PUBLIC_URL}/images/projects/cover-page-generator.jpg`,
     deployedLink: "https://cover-page-generator-blush.vercel.app/",
     sourceCodeLink: "https://github.com/tanjilahmed12345/uni-cover-page-generator",
+  },
+  {
+    category: "client",
+    name: "ESMO BD Group",
+    projectType: "Client · Bangladesh · Food & Beverage Group Website",
+    description:
+      "A bilingual corporate website for a Bangladeshi food and beverage group, presenting 24 products across 4 categories and 3 beverage brands. Currently on a staging preview ahead of launch.",
+    highlights: [
+      "Product catalog with category, brand and product pages, 27 recipes, search and drink tools (finder quiz, compare, hydration calculator)",
+      "English / Bangla toggle on fully static pages, per-category design tokens and CSS-only motion with no animation library",
+      "Sharp image pipeline with size budgets; 87 Playwright specs covering accessibility (axe), links, i18n and forms",
+    ],
+    languages:
+      "Next.js | React | TypeScript | Tailwind CSS | Playwright | axe-core | i18n (EN / BN)",
+    image: `${PUBLIC_URL}/images/projects/esmo-bd-group.jpg`,
+    deployedLink: "https://staging-esmobd.vercel.app/",
+    sourceCodeLink: null,
   },
   {
     category: "client",

@@ -7,6 +7,8 @@ import { mkdir } from "node:fs/promises";
 
 const OUT = "public/images/projects";
 const SITES = [
+  ["enjoying-mock", "https://enjoying-mock.vercel.app/"],
+  ["esmo-bd-group", "https://staging-esmobd.vercel.app/"],
   ["sunnah-cure", "https://sunnah-cure.vercel.app/"],
   ["moneypilot", "https://money-pilot-orcin.vercel.app/"],
   ["pharma-nest-bd", "https://pharma-nest-bd.vercel.app/"],

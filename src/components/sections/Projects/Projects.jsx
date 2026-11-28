@@ -21,10 +21,11 @@ const FILTERS = [
 
 /** Intro sentence shown under the tabs for each filter. */
 const INTRO = {
-  all: "Production work shipped for clients in the USA & Germany, plus full-stack products I've built end-to-end.",
+  all: "Production work shipped for clients in the USA, Germany & Bangladesh, plus full-stack products I've built end-to-end.",
   client:
-    "Freelance and Technext work for clients in the USA & Germany: a WordPress company site, pricing platforms, a multilingual SaaS site and Shopify storefronts.",
-  personal: "Full-stack products I designed, built and deployed myself. All live and open source.",
+    "Freelance and Technext work for clients in the USA, Germany & Bangladesh: company websites, a pricing platform, a multilingual SaaS site and Shopify storefronts.",
+  personal:
+    "Full-stack products I designed, built and deployed myself. All live, most open source.",
 };
 
 const projectsFor = (filterKey) =>
