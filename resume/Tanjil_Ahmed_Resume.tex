@@ -53,7 +53,7 @@
 
 % ---------- Header ----------
 \begin{center}
-  \makebox[0pt][l]{\hspace{0.39\textwidth}\raisebox{12pt}{\small\textit{\textcolor{muted}{Last updated in November 2026}}}}%
+  \makebox[0pt][l]{\hspace{0.39\textwidth}\raisebox{12pt}{\small\textit{\textcolor{muted}{Last updated in December 2026}}}}%
   {\fontsize{25}{28}\selectfont Tanjil Ahmed}\\[5pt]
   Sylhet, Bangladesh\\[4pt]
   \href{mailto:ahmedtanjil12345@gmail.com}{ahmedtanjil12345@gmail.com}\sep
@@ -67,23 +67,23 @@
 % ---------- Summary ----------
 \section{Professional Summary}
 Full-Stack Software Engineer with 2+ years of experience delivering scalable web applications, SaaS platforms, and
-eCommerce solutions for clients across the USA and Europe. Proficient in JavaScript, TypeScript, React.js, Next.js,
+eCommerce solutions for clients across the USA and Europe, both in a product team and as a freelancer. Proficient in JavaScript, TypeScript, React.js, Next.js,
 Node.js, Django, and Shopify. Competitive programmer with strong expertise in data structures and algorithms.
 
 % ---------- Skills ----------
 \section{Skills}
 \begin{itemize}
-  \item \textbf{Programming Languages:} C, C++, JavaScript, TypeScript, Python, C\#, Java
+  \item \textbf{Programming Languages:} C, C++, JavaScript, TypeScript, Python, PHP, C\#, Java
   \item \textbf{Frontend Development:}
     \begin{subskills}
       \item \textbf{Technologies:} HTML5, CSS3, SCSS, Sass, Liquid, Razor Templates
-      \item \textbf{Frameworks:} Next.js, Astro, Remix, Tailwind CSS, Bootstrap
-      \item \textbf{Libraries:} React.js, NextUI, Redux, Zustand, Axios, GSAP
+      \item \textbf{Frameworks:} Next.js, Astro, Remix, Tailwind CSS, Bootstrap, shadcn/ui
+      \item \textbf{Libraries:} React.js, NextUI, Redux, Zustand, Axios, GSAP, Zod, Recharts, jsPDF
     \end{subskills}
   \item \textbf{Backend Development:}
     \begin{subskills}
       \item \textbf{Runtimes \& Frameworks:} Node.js, Express.js, Django, Django REST Framework, ASP.NET MVC
-      \item \textbf{Authentication:} JWT, SimpleJWT, bcryptjs
+      \item \textbf{Authentication:} JWT, SimpleJWT, bcryptjs, Supabase Auth, Row-Level Security (RLS)
     \end{subskills}
   \item \textbf{Databases:}
     \begin{subskills}
@@ -94,14 +94,36 @@ Node.js, Django, and Shopify. Competitive programmer with strong expertise in da
   \item \textbf{DevOps \& Tools:}
     \begin{subskills}
       \item \textbf{Version Control:} Git, GitHub, GitLab
-      \item \textbf{Deployment:} Vercel, Netlify, Render
+      \item \textbf{Deployment:} Vercel, Netlify, Render, Cloudflare Workers, cPanel
       \item \textbf{Containerisation:} Docker
+      \item \textbf{Testing:} Vitest, Playwright, pytest, axe-core (accessibility)
     \end{subskills}
-  \item \textbf{E-commerce \& CMS:} Shopify Theme Development, Shopify Liquid
+  \item \textbf{E-commerce \& CMS:} Shopify Theme Development, Shopify Liquid, WordPress Custom Theme Development
+  \item \textbf{Web Practices:} Technical SEO (JSON-LD, hreflang, Open Graph), i18n, Web Accessibility, AI API Integration
 \end{itemize}
 
 % ---------- Experience ----------
 \section{Experience}
+\role{\textbf{Freelance Full-Stack Developer}, Self-employed -- Remote}{2026 -- Present}
+
+\project{\href{https://netbiostech.com}{Netbios Tech} - Data Center Services Website}{(WordPress, PHP, Custom Theme, JavaScript)}{Client $\cdot$ Germany}
+\begin{itemize}
+  \item Designed and built the company website for a Frankfurt-based data center field services provider on a custom WordPress theme, with no page builder and no third-party requests.
+  \item Delivered 45 pages in English and German, including 10 service pages, process, industries, coverage, careers, FAQ, and Impressum.
+  \item Implemented technical SEO with hreflang, JSON-LD ProfessionalService schema, and Open Graph tags, plus self-hosted fonts and a WPForms contact flow.
+  \item Own the full delivery for the client: requirements, design, development, cPanel hosting, migration, and ongoing maintenance.
+\end{itemize}
+\vspace{3pt}
+
+\project{\href{https://esmo-bd.com}{ESMO BD Group} - Food \& Beverage Group Website}{(Next.js, TypeScript, Tailwind CSS, Playwright)}{Client $\cdot$ Bangladesh}
+\begin{itemize}
+  \item Built the bilingual (English/Bengali) corporate website for a Bangladeshi food and beverage group, presenting 24 products across 4 categories and 3 beverage brands.
+  \item Developed a product catalog with category, brand, and product pages, 27 recipes, search, and interactive tools (drink finder quiz, product compare, hydration calculator).
+  \item Covered accessibility (axe), links, i18n, and forms with 87 Playwright specs; deployed on Cloudflare Workers.
+\end{itemize}
+\vspace{5pt}
+
+\needspace{8\baselineskip}
 \role{\textbf{Junior Software Engineer}, Technext Limited -- Sylhet, Bangladesh}{Aug 2024 -- Jul 2026}
 
 \project{\href{https://greysheet.com}{Greysheet} - Currency pricing platform}{(ASP.NET MVC 5, Razor, Bootstrap, jQuery, ApexCharts)}{Client $\cdot$ USA}
@@ -144,13 +166,12 @@ Node.js, Django, and Shopify. Competitive programmer with strong expertise in da
 
 % ---------- Projects ----------
 \section{Personal Projects}
-\project{\href{https://sunnah-cure.vercel.app}{Sunnah Cure} - Appointment Booking Platform}{(Next.js, Django REST Framework, PostgreSQL)}{Full Stack}
-\vspace{-1pt}{\small\href{https://sunnah-cure.vercel.app}{Live}\sep\href{https://github.com/tanjilahmed12345/sunnah-cure}{GitHub}}
+\project{\href{https://enjoying-mock.vercel.app}{Enjoying Mock} - IELTS Mock Test Platform}{(Next.js, TypeScript, Supabase, PostgreSQL)}{Full Stack}
+\vspace{-1pt}{\small\href{https://enjoying-mock.vercel.app}{Live}}
 \begin{itemize}
-  \item Built a full-stack Islamic medicine platform with 3 role-based dashboards, 34 pages, and 40+ REST API endpoints covering the complete appointment lifecycle.
-  \item Secured the backend with JWT auth, FSM appointment states, and Stripe + bKash/Nagad payment integration for the Bangladeshi market.
-  \item Implemented a 4-step health assessment, real-time doctor-patient messaging via Pusher, and automated notifications via Django signals.
-  \item Deployed a bilingual (English/Bengali), production-ready app on Vercel + Render with Neon PostgreSQL.
+  \item Built an IELTS practice platform covering all four modules, with 65+ full Reading tests, 45+ Listening tests, 500+ Writing questions, and 120+ Speaking cue cards.
+  \item Developed a timed, computer-delivered exam screen with highlighting and notes, server-side scoring, band estimates, and answer review with evidence.
+  \item Secured data with Supabase Auth and PostgreSQL row-level security, plus an admin panel to publish tests.
 \end{itemize}
 \vspace{3pt}
 
@@ -159,28 +180,26 @@ Node.js, Django, and Shopify. Competitive programmer with strong expertise in da
 \begin{itemize}
   \item Built a full-stack finance dashboard covering expense tracking, budgets, savings goals, net worth, and a lend/borrow ledger in one responsive app.
   \item Implemented a client-first architecture with Zustand for instant optimistic UI updates synced to PostgreSQL in the background for an app-like experience.
-  \item Added AI-powered spending insights, automatic merchant categorization, CSV import, and anomaly detection across a full analytics and reporting suite.
-  \item Delivered dark/light theming, multi-currency support, PDF export, and a calendar view, with custom JWT auth and middleware-protected API routes.
+  \item Added AI-powered spending insights, automatic merchant categorization, CSV import, and anomaly detection.
+  \item Delivered dark/light theming, multi-currency support, PDF export, and a calendar view, with custom JWT auth.
 \end{itemize}
 \vspace{3pt}
 
-\project{\href{https://pharma-nest-bd.vercel.app}{Pharma Nest BD} - Online Pharmacy Platform}{(Next.js, PostgreSQL, Prisma, TypeScript)}{Full Stack}
-\vspace{-1pt}{\small\href{https://pharma-nest-bd.vercel.app}{Live}\sep\href{https://github.com/tanjilahmed12345/pharma-nest-bd}{GitHub}}
+\project{\href{https://unicoverpage.vercel.app}{Uni Cover Page Generator} - University Assignment Tool}{(React, TypeScript, Vite, Tailwind CSS)}{Frontend}
+\vspace{-1pt}{\small\href{https://unicoverpage.vercel.app}{Live}\sep\href{https://github.com/tanjilahmed12345/uni-cover-page-generator}{GitHub}}
 \begin{itemize}
-  \item Built a production-ready pharmacy e-commerce platform with medicine browsing, OTC/Rx filtering, cart, coupons, and a 7-stage order lifecycle (pending $\rightarrow$ delivered).
-  \item Implemented prescription upload with a pharmacist review workflow and bKash, Nagad, Rocket, and COD payments with admin screenshot verification.
-  \item Delivered a bilingual (English/Bengali) UI with BD address hierarchy (Division $\rightarrow$ District $\rightarrow$ Upazila), JWT cookie auth, and role-based customer and admin dashboards.
-  \item Architected a clean layered codebase (services $\rightarrow$ repositories $\rightarrow$ API $\rightarrow$ Prisma) with Zod validation, Zustand state management, and 40+ REST endpoints, deployed on Vercel.
+  \item Built a client-side tool that generates print-ready A4 university cover pages from 150 layouts in 16 categories, with switchable palettes and fonts.
+  \item Implemented PDF/PNG/JPG/WebP export via html2canvas and jsPDF, with the live preview, thumbnails, and export all rendering the same fixed A4 canvas.
+  \item Designed a searchable layout gallery with category tabs, per-field visibility toggles, logo upload, browser autosave, and a responsive mobile editor, with zero backend and automated overflow checks on every layout.
 \end{itemize}
 \vspace{3pt}
 
-\project{\href{https://cover-page-generator-blush.vercel.app}{Uni Cover Page Generator} - University Assignment Tool}{(React, TypeScript, Vite, Tailwind CSS)}{Frontend}
-\vspace{-1pt}{\small\href{https://cover-page-generator-blush.vercel.app}{Live}\sep\href{https://github.com/tanjilahmed12345/uni-cover-page-generator}{GitHub}}
+\project{\href{https://sunnah-cure.vercel.app}{Sunnah Cure} - Appointment Booking Platform}{(Next.js, Django REST Framework, PostgreSQL)}{Full Stack}
+\vspace{-1pt}{\small\href{https://sunnah-cure.vercel.app}{Live}\sep\href{https://github.com/tanjilahmed12345/sunnah-cure}{GitHub}}
 \begin{itemize}
-  \item Built a client-side tool for generating university cover pages with 25 design templates across 5 categories and a real-time A4 live preview.
-  \item Implemented PDF/PNG/JPG/WEBP export via html2canvas and jsPDF with per-field visibility toggles and independent font customization.
-  \item Architected the app with 3 custom hooks (form state, template management, export logic), keeping the codebase clean and separated by concern.
-  \item Delivered logo upload with base64 encoding, 3 layout modes, and dark template support, with zero backend and deployable to any static host.
+  \item Built a full-stack Islamic medicine platform with 3 role-based dashboards (patient, doctor, admin), 34 pages, and 40+ REST API endpoints covering the complete appointment lifecycle.
+  \item Secured the backend with JWT auth and FSM appointment states, with bKash, Nagad, and Stripe payment options.
+  \item Implemented a 4-step health assessment, doctor-patient messaging, and Django-signal notifications in a bilingual (English/Bengali) app deployed on Vercel + Render with Neon PostgreSQL.
 \end{itemize}
 
 % ---------- Education ----------

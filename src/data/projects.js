@@ -28,23 +28,6 @@ export const projects = [
   },
   {
     category: "personal",
-    name: "Sunnah Cure",
-    projectType: "Full Stack · Appointment Booking Platform",
-    description:
-      "A full-stack Islamic medicine platform with 3 role-based dashboards, 34 pages and 40+ REST API endpoints covering the complete appointment lifecycle.",
-    highlights: [
-      "JWT auth, FSM appointment states, Stripe + bKash/Nagad payments",
-      "4-step health assessment, real-time chat via Pusher, Django-signal notifications",
-      "Bilingual (English/Bengali), deployed on Vercel + Render with Neon PostgreSQL",
-    ],
-    languages:
-      "Next.js | Django REST Framework | PostgreSQL | Neon | JWT | Stripe | bKash / Nagad | Pusher",
-    image: `${PUBLIC_URL}/images/projects/sunnah-cure.jpg`,
-    deployedLink: "https://sunnah-cure.vercel.app/",
-    sourceCodeLink: "https://github.com/tanjilahmed12345/sunnah-cure",
-  },
-  {
-    category: "personal",
     name: "MoneyPilot",
     projectType: "Full Stack · Personal Finance Dashboard",
     description:
@@ -61,6 +44,38 @@ export const projects = [
   },
   {
     category: "personal",
+    name: "Uni Cover Page Generator",
+    projectType: "Frontend · University Assignment Tool",
+    description:
+      "A client-side tool that generates university assignment cover pages with 150 layouts in 16 categories and a real-time A4 live preview.",
+    highlights: [
+      "PDF / PNG / JPG / WEBP export via html2canvas and jsPDF",
+      "Searchable layout gallery, switchable palettes and fonts, per-field toggles, logo upload, autosave",
+      "Zero backend; every layout checked for overflow in headless Chrome, including Bengali text",
+    ],
+    languages: "React | TypeScript | Vite | Tailwind CSS | jsPDF | html2canvas",
+    image: `${PUBLIC_URL}/images/projects/cover-page-generator.jpg`,
+    deployedLink: "https://unicoverpage.vercel.app/",
+    sourceCodeLink: "https://github.com/tanjilahmed12345/uni-cover-page-generator",
+  },
+  {
+    category: "personal",
+    name: "Sunnah Cure",
+    projectType: "Full Stack · Appointment Booking Platform",
+    description:
+      "A full-stack Islamic medicine platform with 3 role-based dashboards, 34 pages and 40+ REST API endpoints covering the complete appointment lifecycle.",
+    highlights: [
+      "JWT auth, FSM appointment states, bKash, Nagad and Stripe payment options",
+      "4-step health assessment, doctor-patient messaging, Django-signal notifications",
+      "Bilingual (English/Bengali), deployed on Vercel + Render with Neon PostgreSQL",
+    ],
+    languages: "Next.js | Django REST Framework | PostgreSQL | Neon | JWT | Stripe | bKash / Nagad",
+    image: `${PUBLIC_URL}/images/projects/sunnah-cure.jpg`,
+    deployedLink: "https://sunnah-cure.vercel.app/",
+    sourceCodeLink: "https://github.com/tanjilahmed12345/sunnah-cure",
+  },
+  {
+    category: "personal",
     name: "Pharma Nest BD",
     projectType: "Full Stack · Online Pharmacy Platform",
     description:
@@ -74,22 +89,6 @@ export const projects = [
     image: `${PUBLIC_URL}/images/projects/pharma-nest-bd.jpg`,
     deployedLink: "https://pharma-nest-bd.vercel.app/",
     sourceCodeLink: "https://github.com/tanjilahmed12345/pharma-nest-bd",
-  },
-  {
-    category: "personal",
-    name: "Uni Cover Page Generator",
-    projectType: "Frontend · University Assignment Tool",
-    description:
-      "A client-side tool that generates university assignment cover pages with 25 design templates across 5 categories and a real-time A4 live preview.",
-    highlights: [
-      "PDF / PNG / JPG / WEBP export via html2canvas and jsPDF",
-      "Per-field visibility toggles, independent fonts, logo upload, 3 layout modes",
-      "3 custom hooks for form, templates and export, with zero backend",
-    ],
-    languages: "React | TypeScript | Vite | Tailwind CSS | jsPDF | html2canvas",
-    image: `${PUBLIC_URL}/images/projects/cover-page-generator.jpg`,
-    deployedLink: "https://cover-page-generator-blush.vercel.app/",
-    sourceCodeLink: "https://github.com/tanjilahmed12345/uni-cover-page-generator",
   },
   {
     category: "client",
