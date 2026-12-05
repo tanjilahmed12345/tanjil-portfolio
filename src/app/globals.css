@@ -189,6 +189,7 @@
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-in: cubic-bezier(0.5, 0, 0.75, 0);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   --stagger-xs: 30ms;
   --stagger-sm: 60ms;
@@ -1435,6 +1436,729 @@
     .boot-skip:hover {
       background: var(--surface-2);
       color: var(--text-1);
+    }
+  }
+}
+
+/* ------------------------------------------------------------------------------------------
+   Hero (design.md 6.2), submissions panel (6.2, 5.6), verdict chip (5.2), canvas field
+   ------------------------------------------------------------------------------------------ */
+
+@layer components {
+  .btn-primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .btn-primary:active {
+    background: var(--accent-active);
+  }
+
+  .btn-lg {
+    height: 3.25rem;
+    padding-inline: 1.5rem;
+  }
+
+  .btn-nudge {
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+    .btn:hover .btn-nudge {
+      transform: translateY(2px);
+    }
+  }
+
+  /* Verdict chip */
+
+  .verdict {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-width: 5.875rem;
+    height: 1.375rem;
+    padding-inline: 0.5rem;
+    border: var(--hairline) solid color-mix(in srgb, var(--verdict-fg) 24%, transparent);
+    border-radius: var(--radius-full);
+    background: var(--verdict-bg);
+    color: var(--verdict-fg);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .verdict[data-verdict="accepted"],
+  .verdict[data-verdict="live"] {
+    --verdict-fg: var(--verdict);
+    --verdict-bg: var(--verdict-soft);
+  }
+
+  .verdict[data-verdict="running"] {
+    --verdict-fg: var(--accent);
+    --verdict-bg: var(--accent-soft);
+  }
+
+  .verdict[data-verdict="error"] {
+    --verdict-fg: var(--error);
+    --verdict-bg: var(--error-soft);
+  }
+
+  .verdict-glyph {
+    flex: none;
+  }
+
+  .verdict-dot {
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: var(--radius-full);
+    background: currentColor;
+  }
+
+  .verdict[data-verdict="running"] .verdict-dot {
+    animation: verdict-pulse 900ms ease-in-out infinite alternate;
+  }
+
+  .verdict[data-pop] {
+    animation: verdict-pop var(--dur-fast) var(--ease-out) both;
+  }
+
+  /* Hero shell */
+
+  .hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: min(100svh, 62.5rem);
+    padding-top: calc(var(--header-h) + clamp(1.5rem, 0.5rem + 2vw, 2.5rem));
+    padding-bottom: clamp(2.5rem, 1.5rem + 2.5vw, 3.5rem);
+    overflow: clip;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-canvas);
+    pointer-events: none;
+    background-image: radial-gradient(
+      circle at 50% 50%,
+      rgb(var(--canvas-dot) / 0.24) 0 1px,
+      transparent 1.5px
+    );
+    background-size: 28px 28px;
+    mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+    animation: hero-fade 1200ms var(--ease-out) 700ms both;
+  }
+
+  .hero-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: var(--z-content);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem 1.5rem;
+    width: 100%;
+    max-width: var(--container);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  .hero-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .hero-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2rem;
+    padding-inline: 0.875rem;
+    border: var(--hairline) solid var(--line);
+    border-radius: var(--radius-full);
+    background: var(--surface-2);
+    color: var(--text-1);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  .hero-dot {
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: var(--radius-full);
+    background: var(--verdict);
+  }
+
+  .hero-eyebrow {
+    display: flex;
+    flex-direction: column;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+
+  @media (min-width: 40rem) {
+    .hero-eyebrow {
+      flex-direction: row;
+      white-space: pre;
+    }
+    .hero-eyebrow span + span::before {
+      content: " · ";
+    }
+  }
+
+  .hero {
+    --name-size: clamp(3.5rem, 1.33rem + 9.63vw, 10rem);
+  }
+
+  .hero-title {
+    /* display-xl, restated here because the utility layer would override component rules. The
+       tracking is a touch looser than the token so the j, i and l of "Tanjil" keep daylight. */
+    display: flex;
+    flex-direction: column;
+    font-size: var(--name-size);
+    line-height: 0.88;
+    letter-spacing: -0.026em;
+    font-weight: 760;
+    font-stretch: 88%;
+    text-wrap: balance;
+  }
+
+  .hero-line {
+    display: block;
+    overflow: hidden;
+    padding-block: 0.12em;
+    margin-block: -0.12em;
+  }
+
+  .hero-line-in {
+    display: block;
+    animation: hero-line var(--dur-hero) var(--ease-expo) var(--d, 0ms) both;
+  }
+
+  .hero-lead {
+    max-width: 24ch;
+    margin-top: 1.5rem;
+    text-wrap: balance;
+  }
+
+  .hero-sub {
+    max-width: 58ch;
+    margin-top: 1rem;
+  }
+
+  .hero-ctas {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+
+  .hero-proof {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-top: 1.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums slashed-zero;
+    color: var(--text-2);
+  }
+
+  .hero-in {
+    animation: hero-rise var(--dur, 640ms) var(--ease-expo) var(--d, 0ms) both;
+  }
+
+  /* The entrance waits for the boot overlay (its hidden "from" state is held under it). */
+  html[data-boot="1"] .hero-in,
+  html[data-boot="1"] .hero-line-in,
+  html[data-boot="1"] .hero-bg,
+  html[data-boot="1"] .sub-item .sub-row {
+    animation-play-state: paused;
+  }
+
+  @media (min-width: 30rem) {
+    .hero-ctas {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+  }
+
+  @media (min-width: 40rem) {
+    /* Rules are drawn at the left of each item; the list is shifted left by one gap and clipped,
+       so an item that wraps to the start of a row never shows a stray leading rule. */
+    .hero-proof {
+      flex-direction: row;
+      flex-wrap: wrap;
+      row-gap: 0.25rem;
+      margin-left: -1rem;
+      overflow: hidden;
+    }
+    .hero-proof li {
+      position: relative;
+      margin-right: 1rem;
+      padding-left: 1rem;
+    }
+    .hero-proof li::before {
+      content: "";
+      position: absolute;
+      left: -1px;
+      top: 50%;
+      width: 1px;
+      height: 0.875rem;
+      transform: translateY(-50%);
+      background: var(--line-strong);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .hero-inner {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-template-rows: auto auto;
+      row-gap: 1.5rem;
+    }
+    .hero-head {
+      grid-column: 1 / 7;
+      grid-row: 1;
+    }
+    .hero-copy {
+      grid-column: 1 / 7;
+      grid-row: 2;
+    }
+    .hero-panel {
+      grid-column: 7 / 13;
+      grid-row: 2;
+      align-self: center; /* centred against the name-to-proof-strip column */
+    }
+  }
+
+  /* Submissions panel */
+
+  .hero-panel {
+    min-width: 0;
+  }
+
+  .sub-panel {
+    --sub-row: 2.75rem;
+    container-type: inline-size;
+    overflow: hidden;
+    border: var(--hairline) solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface-1);
+  }
+
+  .sub-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 2.5rem;
+    padding-inline: 1rem 0.5rem;
+    border-bottom: var(--hairline) solid var(--line);
+  }
+
+  .sub-title,
+  .sub-cols {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+
+  .sub-pause {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4375rem;
+    height: 1.75rem;
+    padding-inline: 0.5rem;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1;
+    color: var(--text-3);
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .sub-pause::after {
+    content: "";
+    position: absolute;
+    inset: -0.375rem -0.25rem; /* 44px high hit area */
+  }
+
+  .sub-pause[aria-pressed="true"] {
+    color: var(--text-1);
+    background: var(--surface-3);
+  }
+
+  @media (hover: hover) {
+    .sub-pause:hover {
+      color: var(--text-1);
+      background: var(--surface-2);
+    }
+  }
+
+  html:not([data-js]) .sub-pause {
+    display: none; /* without JS the button would do nothing */
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sub-pause {
+      display: none; /* nothing moves, so there is nothing to pause */
+    }
+  }
+
+  .sub-cols,
+  .sub-row {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 0.75rem;
+    padding-inline: 1rem;
+  }
+
+  .sub-cols {
+    height: 2rem;
+    border-bottom: var(--hairline) solid var(--line);
+  }
+
+  .sub-cols > :nth-child(3),
+  .sub-cols > :nth-child(4),
+  .sub-row > .sub-lang,
+  .sub-row > .sub-type {
+    display: none;
+  }
+
+  .sub-cols > :last-child {
+    min-width: 5.875rem;
+    text-align: center;
+  }
+
+  .sub-viewport {
+    position: relative;
+    height: calc(var(--sub-row) * 5);
+    overflow: hidden;
+  }
+
+  .sub-list {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* One push = the whole stack slides down by exactly one row (transform only) while the new row
+     sits one row above the viewport and the leaving row one row below it; the viewport clips both,
+     so no frame ever shows overlapping or uneven rows. Two identical keyframes alternate by parity
+     so each push restarts the animation. */
+  .sub-stack {
+    position: absolute;
+    inset: 0;
+  }
+
+  .sub-stack[data-shift="a"] {
+    animation: sub-shift-a var(--dur-slow) var(--ease-expo) both;
+  }
+
+  .sub-stack[data-shift="b"] {
+    animation: sub-shift-b var(--dur-slow) var(--ease-expo) both;
+  }
+
+  .sub-item {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: var(--sub-row);
+  }
+
+  .sub-row {
+    position: relative;
+    height: var(--sub-row);
+    border-bottom: var(--hairline) solid var(--line);
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .sub-item:last-child .sub-row {
+    border-bottom-color: transparent;
+  }
+
+  .sub-item:not([data-new]) .sub-row {
+    animation: hero-rise 560ms var(--ease-expo) calc(560ms + var(--i, 0) * var(--stagger-sm)) both;
+    --rise: 10px;
+  }
+
+  .sub-item[data-new] .sub-row {
+    animation: sub-in var(--dur-base) var(--ease-out) both;
+  }
+
+  .sub-ghost {
+    position: absolute;
+    inset: calc(var(--sub-row) * 5) 0 auto 0;
+    pointer-events: none;
+  }
+
+  .sub-n,
+  .sub-lang,
+  .sub-type {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums slashed-zero;
+    font-feature-settings:
+      "tnum" 1,
+      "zero" 1;
+    white-space: nowrap;
+  }
+
+  .sub-n {
+    color: var(--text-3);
+  }
+
+  .sub-lang {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text-2);
+  }
+
+  .sub-type {
+    color: var(--text-3);
+  }
+
+  .sub-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: -0.005em;
+    color: var(--text-1);
+  }
+
+  a.sub-name::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  a.sub-name:focus-visible {
+    outline: none;
+  }
+
+  a.sub-name:focus-visible::after {
+    outline: var(--ring-width) solid var(--focus);
+    outline-offset: -3px;
+    border-radius: var(--radius-md);
+  }
+
+  @media (hover: hover) {
+    .sub-item:hover .sub-row {
+      background: var(--surface-2);
+    }
+  }
+
+  .sub-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: 2.5rem;
+    padding-inline: 1rem;
+    border-top: var(--hairline) solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-3);
+  }
+
+  .sub-all {
+    position: relative;
+    display: inline-flex;
+    gap: 0.375rem;
+    color: var(--text-1);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in srgb, var(--accent) 70%, transparent);
+    text-underline-offset: 0.22em;
+  }
+
+  .sub-all::after {
+    content: "";
+    position: absolute;
+    inset: -0.75rem -0.5rem; /* 44px high hit area */
+  }
+
+  @media (hover: hover) {
+    .sub-all:hover {
+      text-decoration-thickness: 2px;
+      text-decoration-color: var(--accent);
+    }
+  }
+
+  @container (min-width: 26rem) {
+    .sub-cols,
+    .sub-row {
+      grid-template-columns: 2.5rem minmax(0, 1fr) 6.25rem auto;
+    }
+    .sub-cols > :nth-child(3),
+    .sub-row > .sub-lang {
+      display: block;
+    }
+  }
+
+  @container (min-width: 36rem) {
+    .sub-cols,
+    .sub-row {
+      grid-template-columns: 2.5rem minmax(0, 1fr) 6.25rem 4.5rem auto;
+    }
+    .sub-cols > :nth-child(4),
+    .sub-row > .sub-type {
+      display: block;
+    }
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise, 16px));
+  }
+}
+
+@keyframes hero-line {
+  from {
+    transform: translateY(105%);
+  }
+}
+
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sub-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sub-shift-a {
+  from {
+    transform: translateY(calc(var(--sub-row) * -1));
+  }
+}
+
+@keyframes sub-shift-b {
+  from {
+    transform: translateY(calc(var(--sub-row) * -1));
+  }
+}
+
+@keyframes verdict-pulse {
+  to {
+    opacity: 0.4;
+  }
+}
+
+@keyframes verdict-pop {
+  from {
+    transform: scale(0.96);
+  }
+}
+
+@layer components {
+  .magnetic {
+    display: inline-flex;
+  }
+
+  .magnetic-inner {
+    display: inline-flex;
+    will-change: transform;
+  }
+
+  .hero-ctas > .magnetic {
+    width: 100%;
+  }
+
+  .hero-ctas > .magnetic > .magnetic-inner,
+  .hero-ctas > .magnetic .btn {
+    width: 100%;
+  }
+
+  @media (min-width: 30rem) {
+    .hero-ctas > .magnetic,
+    .hero-ctas > .magnetic > .magnetic-inner,
+    .hero-ctas > .magnetic .btn {
+      width: auto;
+    }
+  }
+
+  /* Scroll cue: a direct child of the hero, anchored to the bottom of the first viewport (the hero
+     is the first thing on the page and at least this tall), so it is never below the fold even
+     when the hero's content runs taller than the screen. Shown only where it clears the content. */
+  .hero-cue {
+    display: none;
+  }
+
+  @media (min-width: 64rem) and (min-height: 46rem) {
+    .hero-cue {
+      position: absolute;
+      z-index: var(--z-content);
+      top: calc(min(100svh, 62.5rem) - 3.25rem);
+      right: calc((100% - min(100%, var(--container))) / 2 + var(--gutter));
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 2rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      line-height: 1;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      transition: color var(--dur-fast) var(--ease-out);
+    }
+    .hero-cue-letter {
+      display: inline-grid;
+      place-items: center;
+      width: 1.5rem;
+      height: 1.5rem;
+      border: var(--hairline) solid var(--border-control);
+      border-radius: 0.375rem;
+      color: var(--accent);
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+    .hero-cue:hover {
+      color: var(--text-1);
+    }
+    .hero-cue:hover .btn-nudge {
+      transform: translateY(2px);
     }
   }
 }

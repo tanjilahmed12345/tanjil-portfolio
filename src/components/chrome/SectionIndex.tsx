@@ -28,7 +28,7 @@ export function SectionIndex() {
           <li key={s.id}>
             <a
               href={`#${s.id}`}
-              aria-label={s.label}
+              aria-label={`${s.letter} ${s.label}`}
               aria-current={active === s.id ? "location" : undefined}
               data-active={active === s.id ? "" : undefined}
               data-tip={s.label}
@@ -37,7 +37,7 @@ export function SectionIndex() {
             >
               <span aria-hidden="true" className="index-letter">
                 {s.letter}
-              </span>
+              </span>{" "}
               <span aria-hidden="true" className="index-name">
                 {SHORT_NAMES[s.id] ?? s.label}
               </span>

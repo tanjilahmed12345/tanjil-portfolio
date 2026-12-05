@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { CountUp } from "@/components/ui/CountUp";
+import { Hero } from "@/components/sections/Hero";
 import { Section } from "@/components/ui/Section";
 import { about } from "@/content/about";
 import { activities } from "@/content/activities";
@@ -35,11 +36,11 @@ const META: Record<string, ReactNode> = {
   contact: profile.availability,
 };
 
-// T3: lettered shells only. Section content arrives in T4 to T9.
+// T4: the hero. The lettered shells below it get their content in T5 to T9.
 export default function Home() {
   return (
     <main id="main" tabIndex={-1}>
-      <h1 className="sr-only">{`${profile.name}, ${profile.title}`}</h1>
+      <Hero />
       {SECTIONS.map((section) => (
         <Section key={section.id} section={section} meta={META[section.id]} />
       ))}

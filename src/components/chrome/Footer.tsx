@@ -16,7 +16,11 @@ export function Footer() {
       <div className="footer-inner">
         <div className="footer-grid">
           <div className="footer-brand">
-            <a href="#top" className="monogram" aria-label={`${profile.name}, back to top`}>
+            <a
+              href="#top"
+              className="monogram"
+              aria-label={`${profile.initials}: ${profile.name}, back to top`}
+            >
               {profile.initials}
             </a>
             <div>

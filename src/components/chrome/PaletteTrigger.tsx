@@ -17,7 +17,7 @@ export function PaletteTrigger() {
     <button
       type="button"
       className="palette-trigger"
-      aria-label="Search"
+      aria-label={`Search ${apple ? "⌘ K" : "Ctrl K"}`}
       aria-haspopup="dialog"
       aria-keyshortcuts="Control+K Meta+K"
       onClick={() => window.dispatchEvent(new CustomEvent("palette:open"))}

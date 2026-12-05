@@ -75,7 +75,8 @@ test.describe("with the boot suppressed", () => {
     await expect(nav).toBeVisible();
     for (const s of SECTIONS) {
       const link = nav.locator(`a[href="#${s.id}"]`);
-      await expect(link).toHaveAccessibleName(s.label);
+      // The name leads with the visible letter so it contains the visible text (WCAG 2.5.3).
+      await expect(link).toHaveAccessibleName(`${s.letter} ${s.label}`);
       await expect(link).toContainText(s.letter);
     }
     expect(SECTIONS.map((s) => s.letter).join("")).toBe("ABCDEFGH");

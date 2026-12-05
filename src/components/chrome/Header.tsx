@@ -14,7 +14,11 @@ export function Header() {
   return (
     <header className="site-header">
       <div className="header-inner">
-        <a href="#top" className="monogram" aria-label={`${profile.name}, back to top`}>
+        <a
+          href="#top"
+          className="monogram"
+          aria-label={`${profile.initials}: ${profile.name}, back to top`}
+        >
           {profile.initials}
         </a>
         <SectionIndex />

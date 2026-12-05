@@ -81,8 +81,8 @@ Common rules for every task: read the spec sections named in the task and the ma
 
 <!-- Carry-over for T4+: component CSS lives in @layer components / base in globals.css (keep it that way); optional nits left from T3 review: guard CountUp setShown after unmount, move BootController inert assignment after getAnimations(), active-section lock lasts up to 5s when clicking the already-visible section. -->
 ## T4 — Hero: statement, submissions panel, canvas field
-- Status: IN_PROGRESS
-- Current step: step 2 CODER (frontend-developer) implementing
+- Status: DONE
+- Current step: APPROVED after 2 review rounds, tester PASS round 2; committed
 - Tier: Standard | Coder: frontend-developer | Depends on: T3
 - Spec: sections 6, 8.1; design.md (hero, field, judge rows)
 - Scope: `src/components/sections/Hero.tsx`, `src/components/interactive/{SubmissionsPanel,HeroField}.tsx`, `src/components/ui/Verdict.tsx`, hero tweaks in `globals.css`, `src/app/page.tsx` mounts Hero; `e2e/hero.spec.ts`.
@@ -101,8 +101,8 @@ Common rules for every task: read the spec sections named in the task and the ma
 - Commands: `npm run typecheck && npm run lint && npm test && npm run build && npm run test:e2e`
 
 ## T5 — About (A) and Experience (B)
-- Status: PLANNED
-- Current step: (empty)
+- Status: IN_PROGRESS
+- Current step: step 2 CODER (frontend-developer) implementing
 - Tier: Standard | Coder: frontend-developer | Depends on: T3
 - Spec: sections 5.5, 8.6 (CountUp, Reveal), 14 (about, experience); design.md (sections A, B)
 - Scope: `src/components/sections/{About,Experience}.tsx`, additions to `e2e/parity.spec.ts`, `e2e/chrome.spec.ts` tweaks if needed, `src/app/page.tsx`.
