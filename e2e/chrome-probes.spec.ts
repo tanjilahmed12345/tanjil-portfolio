@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { SECTIONS } from "../src/content/sections";
-import { collectErrors, skipBoot } from "./helpers";
+import { collectErrors, recordTimeline, skipBoot, timelineAfterRemoval } from "./helpers";
 
 const toggleButton = (page: import("@playwright/test").Page) =>
   page.getByRole("button", { name: /^Switch to (light|dark) theme$/ });
@@ -208,9 +208,12 @@ test.describe("boot resilience", () => {
         throw new DOMException("quota", "QuotaExceededError");
       };
     });
+    await recordTimeline(page, ["data-boot"]);
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(page.locator("html")).toHaveAttribute("data-boot", "1");
-    await expect(page.locator("html")).not.toHaveAttribute("data-boot", /.*/, { timeout: 1600 });
+    const timeline = await timelineAfterRemoval(page, "data-boot");
+    expect(timeline.bootStart, "the overlay's animation started").not.toBeNull();
+    expect(timeline.attributes["data-boot"]!.off! - timeline.bootStart!).toBeLessThan(1600);
     await expect(page.locator("#main")).not.toHaveAttribute("inert", /.*/);
   });
 
@@ -218,10 +221,13 @@ test.describe("boot resilience", () => {
     page,
   }, testInfo) => {
     test.skip(testInfo.project.name === "reduced-motion");
+    await recordTimeline(page, ["data-boot"]);
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(page.locator("#main")).toHaveAttribute("inert", "");
     await page.keyboard.press("x");
-    await expect(page.locator("html")).not.toHaveAttribute("data-boot", /.*/, { timeout: 450 });
+    const timeline = await timelineAfterRemoval(page, "data-boot");
+    expect(timeline.input, "the key reached the page").not.toBeNull();
+    expect(timeline.attributes["data-boot"]!.off! - timeline.input!).toBeLessThan(450);
     await expect(page.locator(".site-header")).not.toHaveAttribute("inert", /.*/);
     await expect(page.locator(".skip-link")).not.toHaveAttribute("inert", /.*/);
   });
@@ -276,19 +282,27 @@ test.describe("count-up", () => {
     const live = page.locator(".count-up").nth(idx).locator(".count-up-stack > span:last-child");
     const final = (await page.locator(".count-up").nth(idx).locator(".sr-only").textContent())!;
     expect(await live.textContent()).toMatch(/^[^1-9]*0[^1-9]*$/);
-    await page.evaluate(
+    // Sampled inside the page (every DOM write to the counter, over 2.5s of the page's own clock),
+    // so the number of intermediate values seen does not depend on test-runner round-trip latency.
+    const seen = await page.evaluate(
       (i) =>
-        document
-          .querySelectorAll(".count-up")
-          [i]!.scrollIntoView({ block: "center", behavior: "instant" }),
+        new Promise<string[]>((resolve) => {
+          const root = document.querySelectorAll(".count-up")[i]!;
+          const read = () =>
+            root.querySelector(".count-up-stack > span:last-child")?.textContent ?? "";
+          const values = [read()];
+          const mo = new MutationObserver(() => values.push(read()));
+          mo.observe(root, { childList: true, characterData: true, subtree: true });
+          root.scrollIntoView({ block: "center", behavior: "instant" });
+          setTimeout(() => {
+            mo.disconnect();
+            values.push(read());
+            resolve(values);
+          }, 2500);
+        }),
       idx,
     );
-    const samples = new Set<string>();
-    const t0 = Date.now();
-    while (Date.now() - t0 < 2500) {
-      samples.add((await live.textContent())!);
-      await page.waitForTimeout(40);
-    }
+    const samples = new Set(seen);
     expect(samples.has(final)).toBe(true);
     expect(samples.size).toBeGreaterThan(2);
   });

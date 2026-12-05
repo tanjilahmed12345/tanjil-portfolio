@@ -278,6 +278,7 @@
     text-rendering: optimizeLegibility;
     -webkit-text-size-adjust: 100%;
     scroll-padding-top: calc(var(--header-h) + 1rem);
+    scrollbar-gutter: stable; /* no layout shift when a modal locks page scroll (design.md 5.8) */
     background-color: var(--bg);
   }
   body {
@@ -2698,6 +2699,915 @@
     .exp-chip:hover .exp-chip-arrow {
       transform: translate(2px, -2px);
       color: var(--accent);
+    }
+  }
+}
+
+/* ------------------------------------------------------------------------------------------
+   C Projects (design.md 6.5, 6.13; spec 8.3): filter, cards, detail dialog
+   ------------------------------------------------------------------------------------------ */
+
+@keyframes project-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pd-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem) scale(0.98);
+  }
+}
+
+@keyframes pd-sheet {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes pd-backdrop {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pd-swap {
+  from {
+    opacity: 0;
+    transform: translateX(var(--pd-dx, 12px));
+  }
+}
+
+@keyframes pd-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@layer components {
+  /* Without JS the full text is the interface: highlights and the type tail are visible. With JS they
+     stay in the DOM for assistive tech but the card shows the compact design.md anatomy. */
+  html[data-js] .js-hide {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Tag (design.md 5.3): static stack token */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    height: 1.625rem;
+    padding-inline: 0.5rem;
+    border: var(--hairline) solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-size: 0.8125rem;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .project-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Filter (spec 8.3): segmented toggle buttons, equal thirds, a sliding pill that only transforms */
+  html:not([data-js]) .project-filter {
+    display: none;
+  }
+
+  .project-filter {
+    margin-bottom: clamp(1.5rem, 1rem + 2vw, 2.25rem);
+  }
+
+  .filter-group {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    max-width: 26rem;
+    padding: 2px;
+    border: var(--hairline) solid var(--border-control);
+    border-radius: var(--radius-full);
+  }
+
+  .filter-pill {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    left: 2px;
+    width: calc((100% - 4px) / 3);
+    border-radius: var(--radius-full);
+    background: var(--text-1);
+    transform: translateX(calc(var(--filter-index, 0) * 100%));
+    transition: transform 280ms var(--ease-out);
+  }
+
+  .filter-btn {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 2.5rem;
+    padding-inline: 1rem;
+    align-items: center;
+    border-radius: var(--radius-full);
+    color: var(--text-2);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  .filter-btn[aria-pressed="true"] {
+    color: var(--bg);
+  }
+
+  .filter-count {
+    font-size: 0.75rem;
+    font-weight: 500;
+    opacity: 0.72;
+  }
+
+  @media (hover: hover) {
+    .filter-btn[aria-pressed="false"]:hover {
+      color: var(--text-1);
+    }
+  }
+
+  .filter-btn:focus-visible {
+    outline-offset: 0;
+  }
+
+  /* Grid: one column below lg, two from lg. Hidden cards are display:none (out of the tab order and
+     the accessibility tree); the grid keeps a floor height so it never collapses to nothing. */
+  .project-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    min-height: 24rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .project-item {
+    position: relative;
+    min-width: 0;
+    animation: project-in var(--dur-base) var(--ease-out) both;
+  }
+
+  .project-anchor {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .project-reveal {
+    height: 100%;
+  }
+
+  .project-grid-wrap[data-filter="personal"] .project-item[data-category="client"],
+  .project-grid-wrap[data-filter="client"] .project-item[data-category="personal"] {
+    display: none;
+  }
+
+  /* Card (design.md 5.5, 6.5) */
+  .project-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border: var(--hairline) solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface-1);
+    cursor: pointer;
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .project-card:hover,
+  .project-card:has(:focus-visible) {
+    border-color: var(--line-strong);
+  }
+
+  .project-bar {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.625rem;
+    height: 2.25rem;
+    padding-inline: 1rem;
+    border-bottom: var(--hairline) solid var(--line);
+    color: var(--text-3);
+  }
+
+  .project-bar-dot {
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: var(--radius-full);
+    background: var(--line-strong);
+  }
+
+  .project-bar-host {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .project-bar-arrow {
+    flex: none;
+    width: 0.875rem;
+    height: 0.875rem;
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  /* Screenshot viewport: fixed 16:10 box; the image renders at the box width with its natural
+     height, anchored to the top. `container-type: size` lets the tall-capture travel use 100cqh. */
+  .project-shot {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    container-type: size;
+    background: var(--surface-2);
+  }
+
+  .project-shot::before {
+    content: attr(data-initial);
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-size: 6rem;
+    font-weight: 800;
+    color: color-mix(in srgb, var(--text-3) 25%, transparent);
+  }
+
+  .project-shot::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 2rem;
+    background: linear-gradient(to top, var(--surface-1), transparent);
+    opacity: 0.55;
+    pointer-events: none;
+    transition: opacity var(--dur-base) var(--ease-out);
+  }
+
+  .project-img {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: none;
+    color: transparent;
+  }
+
+  .project-shot:not([data-tall]) .project-img {
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  /* Tall captures scroll on hover or keyboard focus (pure CSS, spec 8.3). Duration scales with the
+     capture's height/width; the return is 400ms. Skipped on touch and under reduced motion. */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .project-shot[data-tall] .project-img {
+      transition: transform 400ms var(--ease-out);
+    }
+    .project-card:hover .project-shot[data-tall] .project-img,
+    .project-card:has(:focus-visible) .project-shot[data-tall] .project-img {
+      transform: translateY(calc(-100% + 100cqh));
+      transition: transform calc(var(--img-ratio) * 2.4s) linear 120ms;
+      will-change: transform;
+    }
+    .project-card:hover .project-shot::after,
+    .project-card:has(:focus-visible) .project-shot::after {
+      opacity: 0;
+    }
+    .project-card:hover .project-bar-arrow,
+    .project-card:has(:focus-visible) .project-bar-arrow {
+      transform: translate(2px, -2px);
+    }
+  }
+
+  .project-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 1.25rem;
+  }
+
+  .project-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+  }
+
+  .project-index {
+    color: var(--text-3);
+  }
+
+  .project-cat {
+    padding: 0.1875rem 0.5rem;
+    border: var(--hairline) solid var(--line-strong);
+    border-radius: var(--radius-full);
+    color: var(--text-2);
+    font-size: 0.6875rem;
+    line-height: 1;
+  }
+
+  .project-type {
+    margin-left: auto;
+    color: var(--text-2);
+    text-align: right;
+  }
+
+  .project-title {
+    margin: 0;
+    color: var(--text-1);
+  }
+
+  .project-title-text {
+    position: relative;
+    display: inline-block;
+  }
+
+  .project-title-text::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -0.125rem;
+    height: 1px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+
+  .project-card:hover .project-title-text::after,
+  .project-card:has(:focus-visible) .project-title-text::after {
+    transform: scaleX(1);
+  }
+
+  .project-desc {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    color: var(--text-2);
+    font-size: 0.875rem;
+    line-height: 1.55;
+  }
+
+  html:not([data-js]) .project-desc {
+    display: block;
+  }
+
+  .project-highlights {
+    display: grid;
+    gap: 0.375rem;
+    margin: 0;
+    padding-left: 1.125rem;
+    color: var(--text-2);
+    font-size: 0.875rem;
+    line-height: 1.55;
+    list-style: disc;
+  }
+
+  .project-body > .project-tags {
+    margin-top: auto;
+    padding-top: 0.25rem;
+  }
+
+  .project-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding-top: 1rem;
+    border-top: var(--hairline) solid var(--line);
+  }
+
+  /* External links sit above the card's stretched Details link. */
+  .project-link {
+    position: relative;
+    z-index: 1;
+    gap: 0.375rem;
+  }
+
+  .project-link-icon {
+    width: 0.875rem;
+    height: 0.875rem;
+    color: var(--text-3);
+  }
+
+  .project-details {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2.25rem;
+    margin-left: auto;
+    color: var(--text-1);
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  /* The stretched link: not positioned itself, so this covers the whole card. */
+  .project-details::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  html:not([data-js]) .project-details {
+    display: none;
+  }
+
+  .project-details-icon {
+    width: 1rem;
+    height: 1rem;
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .project-card:hover .project-details-icon {
+      transform: translateX(3px);
+    }
+  }
+
+  @media (max-width: 29.99rem) {
+    .project-bar {
+      height: 2rem;
+      padding-inline: 0.875rem;
+    }
+    .project-body {
+      padding: 1rem;
+    }
+    .project-link {
+      flex: 1 1 0;
+      min-height: 2.75rem;
+    }
+    .project-details {
+      width: 100%;
+      min-height: 2.75rem;
+      margin-left: 0;
+      justify-content: space-between;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .project-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+
+    /* Wide variant: the last card of an odd list spans both columns, screenshot left (55%). */
+    .project-grid-wrap[data-filter="all"] .project-item[data-wide~="all"],
+    .project-grid-wrap[data-filter="personal"] .project-item[data-wide~="personal"],
+    .project-grid-wrap[data-filter="client"] .project-item[data-wide~="client"] {
+      grid-column: 1 / -1;
+    }
+
+    .project-grid-wrap[data-filter="all"] .project-item[data-wide~="all"] .project-card,
+    .project-grid-wrap[data-filter="personal"] .project-item[data-wide~="personal"] .project-card,
+    .project-grid-wrap[data-filter="client"] .project-item[data-wide~="client"] .project-card {
+      display: grid;
+      grid-template-columns: 55% minmax(0, 1fr);
+    }
+
+    .project-grid-wrap[data-filter="all"] .project-item[data-wide~="all"] .project-frame,
+    .project-grid-wrap[data-filter="personal"] .project-item[data-wide~="personal"] .project-frame,
+    .project-grid-wrap[data-filter="client"] .project-item[data-wide~="client"] .project-frame {
+      display: flex;
+      flex-direction: column;
+      border-right: var(--hairline) solid var(--line);
+    }
+
+    .project-grid-wrap[data-filter="all"] .project-item[data-wide~="all"] .project-shot,
+    .project-grid-wrap[data-filter="personal"] .project-item[data-wide~="personal"] .project-shot,
+    .project-grid-wrap[data-filter="client"] .project-item[data-wide~="client"] .project-shot {
+      flex: 1;
+      min-height: 20rem;
+      aspect-ratio: auto;
+    }
+  }
+
+  /* ------------------------------------------------------------------------------------------
+   Project detail dialog (design.md 6.13)
+   ------------------------------------------------------------------------------------------ */
+
+  html:has(dialog.project-dialog[open]) {
+    overflow: hidden;
+  }
+
+  .project-dialog {
+    inset: 0;
+    width: min(45rem, calc(100vw - 3rem));
+    max-width: none;
+    margin: auto;
+    max-height: 90svh;
+    padding: 0;
+    overflow: hidden;
+    border: var(--hairline) solid var(--line-strong);
+    border-radius: var(--radius-xl);
+    background: var(--surface-1);
+    box-shadow: var(--shadow-float);
+    color: var(--text-2);
+  }
+
+  .project-dialog[open] {
+    animation: pd-in 280ms var(--ease-out);
+  }
+
+  .project-dialog::backdrop {
+    background: var(--overlay, rgb(5 5 6 / 0.72));
+  }
+
+  .project-dialog[open]::backdrop {
+    animation: pd-backdrop 200ms linear;
+  }
+
+  .pd-panel {
+    display: flex;
+    flex-direction: column;
+    max-height: 90svh;
+  }
+
+  .pd-head {
+    display: grid;
+    flex: none;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 0.5rem;
+    height: 3.5rem;
+    padding-inline: 1.25rem 0.5rem;
+    border-bottom: var(--hairline) solid var(--line);
+  }
+
+  .pd-head-label {
+    margin: 0;
+    overflow: hidden;
+    color: var(--text-3);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pd-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .pd-count {
+    min-width: 3.25rem;
+    color: var(--text-2);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .pd-close {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .pd-close::after {
+    inset: 0;
+  }
+
+  .pd-body {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .pd-shot-col {
+    padding: 1.25rem 1.25rem 0;
+  }
+
+  .pd-frame {
+    position: relative;
+    overflow: hidden;
+    border: var(--hairline) solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface-2);
+  }
+
+  .pd-frame[data-stepped] {
+    animation: pd-fade 160ms linear both;
+  }
+
+  .pd-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    height: 2.25rem;
+    padding-inline: 1rem;
+    border-bottom: var(--hairline) solid var(--line);
+    background: var(--surface-1);
+    color: var(--text-3);
+  }
+
+  .pd-viewport {
+    max-height: min(55svh, 40rem);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+
+  .pd-viewport:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .pd-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: none;
+  }
+
+  .pd-fallback {
+    display: grid;
+    min-height: 14rem;
+    padding: 1.5rem;
+    place-items: center;
+    color: var(--text-3);
+    font-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .pd-hint {
+    position: absolute;
+    bottom: 0.75rem;
+    left: 50%;
+    padding: 0.4375rem 0.75rem;
+    border: var(--hairline) solid var(--line-strong);
+    border-radius: var(--radius-full);
+    background: var(--surface-3);
+    color: var(--text-2);
+    pointer-events: none;
+    transform: translateX(-50%);
+  }
+
+  .pd-content {
+    --pd-pad: 1.25rem;
+    min-width: 0;
+    padding: 1.5rem var(--pd-pad) 0;
+  }
+
+  .pd-content[data-dir="next"] {
+    --pd-dx: 12px;
+    animation: pd-swap 160ms var(--ease-out) both;
+  }
+
+  .pd-content[data-dir="prev"] {
+    --pd-dx: -12px;
+    animation: pd-swap 160ms var(--ease-out) both;
+  }
+
+  .pd-type {
+    margin: 0;
+    color: var(--accent);
+  }
+
+  .pd-name {
+    margin: 0.5rem 0 0;
+    color: var(--text-1);
+    text-wrap: balance;
+  }
+
+  .pd-name:focus {
+    outline: none; /* programmatic focus target, not an interactive control */
+  }
+
+  .pd-cat {
+    margin: 0.875rem 0 0;
+  }
+
+  .pd-cat span {
+    display: inline-block;
+    padding: 0.3125rem 0.625rem;
+    border: var(--hairline) solid var(--line);
+    border-radius: var(--radius-full);
+    background: var(--surface-2);
+    color: var(--text-2);
+    text-transform: capitalize;
+  }
+
+  .pd-desc {
+    margin: 1rem 0 0;
+    color: var(--text-2);
+  }
+
+  .pd-sub {
+    margin: 1.75rem 0 0.75rem;
+    color: var(--text-3);
+    font-weight: 500;
+  }
+
+  .pd-highlights {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: pd-item;
+  }
+
+  .pd-highlights li {
+    position: relative;
+    padding-left: 2.25rem;
+    counter-increment: pd-item;
+    color: var(--text-2);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .pd-highlights li::before {
+    content: counter(pd-item, decimal-leading-zero);
+    content: counter(pd-item, decimal-leading-zero) / "";
+    position: absolute;
+    left: 0;
+    top: 0.1875rem;
+    color: var(--text-3);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums slashed-zero;
+  }
+
+  /* Links: a sticky action bar on mobile (safe-area aware), plain row from md. */
+  .pd-links {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 2.25rem calc(var(--pd-pad) * -1) 0;
+    padding: 0.75rem var(--pd-pad) calc(0.75rem + env(safe-area-inset-bottom));
+    border-top: var(--hairline) solid var(--line);
+    background: var(--surface-1);
+  }
+
+  /* Soft fade so content scrolling under the bar reads as continuing, not cut off. */
+  .pd-links::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 100%;
+    height: 2.5rem;
+    background: linear-gradient(
+      to top,
+      var(--surface-1) 0%,
+      color-mix(in srgb, var(--surface-1) 85%, transparent) 35%,
+      color-mix(in srgb, var(--surface-1) 40%, transparent) 70%,
+      transparent 100%
+    );
+    pointer-events: none;
+  }
+
+  .pd-live {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .pd-live .pd-link {
+    flex: 1;
+  }
+
+  .pd-link {
+    gap: 0.5rem;
+  }
+
+  .pd-verdict {
+    display: none;
+  }
+
+  .pd-src-long {
+    display: none;
+  }
+
+  .pd-private {
+    margin: 1.25rem 0 0;
+    color: var(--text-3);
+  }
+
+  /* Full-screen sheet below md */
+  @media (max-width: 47.99rem) {
+    .project-dialog {
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      max-height: none;
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+    }
+    .project-dialog[open] {
+      animation: pd-sheet 320ms var(--ease-expo);
+    }
+    .pd-panel {
+      height: 100dvh;
+      max-height: none;
+    }
+    .pd-viewport {
+      max-height: 56svh;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .pd-head {
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      padding-inline: 1.5rem 0.75rem;
+    }
+    .pd-close {
+      justify-self: end;
+    }
+    .pd-shot-col {
+      padding: 1.5rem 1.5rem 0;
+    }
+    .pd-content {
+      --pd-pad: 1.5rem;
+    }
+    .pd-viewport {
+      overscroll-behavior: contain;
+    }
+    .pd-links {
+      margin-top: 2.5rem;
+      padding-block: 1rem;
+    }
+    .pd-live {
+      flex: none;
+    }
+    .pd-live .pd-link {
+      flex: none;
+    }
+    .pd-verdict {
+      display: inline-flex;
+    }
+    .pd-src-long {
+      display: inline;
+    }
+    .pd-src-short {
+      display: none;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .project-dialog {
+      width: min(70rem, calc(100vw - 3rem));
+    }
+    .pd-body {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      grid-template-rows: minmax(0, 1fr);
+      overflow: hidden;
+    }
+    .pd-shot-col {
+      padding: 1.75rem 0 1.75rem 1.75rem;
+    }
+    .pd-viewport {
+      max-height: min(70svh, 40rem);
+    }
+    .pd-content {
+      --pd-pad: 2rem;
+      padding-top: 1.75rem;
+      overflow-y: auto;
+      overscroll-behavior: contain;
     }
   }
 }

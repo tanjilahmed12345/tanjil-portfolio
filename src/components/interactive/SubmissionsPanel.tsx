@@ -9,6 +9,7 @@ import {
   useSyncExternalStore,
   type CSSProperties,
 } from "react";
+import { MODAL_OPEN_ATTR } from "@/lib/dialog-hash";
 import { Verdict } from "@/components/ui/Verdict";
 import { useReducedMotion } from "@/lib/reduced-motion";
 import { ordinal, type SubmissionRow } from "@/lib/submissions";
@@ -91,7 +92,7 @@ function Cells({ row, index, link }: { row: SubmissionRow; index: number; link: 
  * Live submissions panel. Server render, no-JS and reduced motion all show the same static five
  * rows (all Accepted). With motion allowed a timer chain pushes the next project every 2600ms
  * (Running, then Accepted 900ms later). Every timer is cleared while the panel is paused (pointer
- * over it, focus inside, scrolled out of view, tab hidden, "Pause animation" pressed), and the
+ * over it, focus inside, a project dialog open, scrolled out of view, tab hidden, "Pause animation" pressed), and the
  * remaining wait is kept so it resumes where it stopped. Rows sit at fixed slots moved with
  * transform, so the panel never changes size. Deliberately not aria-live: updates are decorative.
  */
@@ -105,6 +106,7 @@ export function SubmissionsPanel({ rows }: { rows: SubmissionRow[] }) {
   const [focused, setFocused] = useState(false);
   const [touchHold, setTouchHold] = useState(false);
   const [userPaused, setUserPaused] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const remaining = useRef(FIRST_DELAY_MS);
   const touchTimer = useRef<number | undefined>(undefined);
@@ -117,6 +119,7 @@ export function SubmissionsPanel({ rows }: { rows: SubmissionRow[] }) {
     !hovered &&
     !focused &&
     !touchHold &&
+    !modalOpen &&
     inView &&
     !hidden;
 
@@ -132,6 +135,17 @@ export function SubmissionsPanel({ rows }: { rows: SubmissionRow[] }) {
     );
     io.observe(el);
     return () => io.disconnect();
+  }, []);
+
+  // A project dialog open anywhere on the page freezes the rows, so closing it returns focus to
+  // a link that still names the project it was opened from.
+  useEffect(() => {
+    const root = document.documentElement;
+    const read = () => setModalOpen(root.hasAttribute(MODAL_OPEN_ATTR));
+    read();
+    const mo = new MutationObserver(read);
+    mo.observe(root, { attributes: true, attributeFilter: [MODAL_OPEN_ATTR] });
+    return () => mo.disconnect();
   }, []);
 
   useEffect(() => () => window.clearTimeout(touchTimer.current), []);

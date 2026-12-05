@@ -1,12 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { about } from "../src/content/about";
 import { experience } from "../src/content/experience";
+import { projects } from "../src/content/projects";
 import { richToPlain } from "../src/lib/rich-text";
 import { skipBoot } from "./helpers";
 
 /**
  * Content parity (spec 14), rendered text vs the content modules and the literals in the spec.
- * Rows covered so far: about (T5) and experience (T5). Later tasks append their rows.
+ * Rows covered so far: about (T5), experience (T5) and projects (T6). Later tasks append their rows.
  */
 test.describe("parity: about", () => {
   test.beforeEach(async ({ page }) => {
@@ -96,5 +97,25 @@ test.describe("parity: experience", () => {
       "#project-bmboo-lighting",
       "#project-dermaquest",
     ]);
+  });
+});
+
+test.describe("parity: projects", () => {
+  test.beforeEach(async ({ page }) => {
+    await skipBoot(page);
+    await page.goto("/");
+  });
+
+  test("names, filter counts and per-card category come from the data", async ({ page }) => {
+    const cards = page.locator("#projects article[data-project-slug]");
+    await expect(cards.locator("h3")).toHaveText(projects.map((p) => p.name));
+    await expect(page.locator("#projects .filter-btn")).toHaveText([
+      "All 11",
+      "Personal 5",
+      "Client 6",
+    ]);
+    await expect(page.locator("#projects .project-index")).toHaveText(
+      projects.map((_, i) => `C.${String(i + 1).padStart(2, "0")}`),
+    );
   });
 });

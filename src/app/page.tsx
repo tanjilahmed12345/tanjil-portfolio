@@ -3,6 +3,7 @@ import { CountUp } from "@/components/ui/CountUp";
 import { About } from "@/components/sections/About";
 import { Experience } from "@/components/sections/Experience";
 import { Hero } from "@/components/sections/Hero";
+import { Projects } from "@/components/sections/Projects";
 import { Section } from "@/components/ui/Section";
 import { about } from "@/content/about";
 import { activities } from "@/content/activities";
@@ -38,13 +39,14 @@ const META: Record<string, ReactNode> = {
   contact: profile.availability,
 };
 
-// Section bodies by id. Sections without an entry stay empty shells until T6 to T9.
+// Section bodies by id. Sections without an entry stay empty shells until T7 to T9.
 const BODIES: Record<string, ReactNode> = {
   about: <About />,
   experience: <Experience />,
+  projects: <Projects />,
 };
 
-// T5: hero, About, Experience. The remaining lettered shells get content in T6 to T9.
+// T6: hero, About, Experience, Projects. The remaining lettered shells get content in T7 to T9.
 export default function Home() {
   return (
     <main id="main" tabIndex={-1}>

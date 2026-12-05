@@ -119,8 +119,8 @@ Common rules for every task: read the spec sections named in the task and the ma
 
 <!-- Carry-over for T6+: CountUp duration token is 1400ms vs spec 8.6 1100ms (accepted, design.md wins visually); dead CSS to remove in T10 cleanup: .badge:focus-visible rules, .about-badge-wrap class; Experience 'Related projects' chips link to #project-<slug> and must open the T6 dialog. -->
 ## T6 — Projects (C): filter, cards, dialog, deep link
-- Status: IN_PROGRESS
-- Current step: step 2 CODER (frontend-developer) implementing
+- Status: DONE
+- Current step: reviewer APPROVE (round 3); tester PASS (final run: 613 e2e passed x2, 208 unit); committed
 - Tier: Standard | Coder: frontend-developer | Depends on: T3, T2
 - Spec: sections 6, 8.3, 10 (images); design.md (section C, card, dialog)
 - Scope: `src/components/sections/Projects.tsx`, `src/components/interactive/{ProjectFilter,ProjectDialog}.tsx`, `src/components/ui/Dialog.tsx`, `src/lib/dialog-hash.ts` (pure helpers: parse hash, build pushState args), `tests/unit/dialog-hash.test.ts`, `e2e/projects.spec.ts`, parity additions.
@@ -138,9 +138,10 @@ Common rules for every task: read the spec sections named in the task and the ma
   10. `npm run typecheck`, `lint`, `test`, `build`, `test:e2e` pass.
 - Commands: `npm run typecheck && npm run lint && npm test && npm run build && npm run test:e2e`
 
+<!-- Carry-over for T7+: full e2e run is ~6.5 min at 4 workers (playwright.config.ts) - run targeted specs while developing and the full suite once at the end; never assert wall-clock budgets from navigation (measure in-page or use page.clock); when a test clicks something that may be mid-transition, don't compare scrollY read before the click (use clickRecordingScroll in e2e/helpers.ts); project dialogs open via #project-<slug> links anywhere on the page and the loader sets data-project-dialog-open on <html>. -->
 ## T7 — Stack (D): request-path layers, skill explorer, marquee
-- Status: PLANNED
-- Current step: (empty)
+- Status: IN_PROGRESS
+- Current step: step 2 CODER (frontend-developer) implementing
 - Tier: Standard | Coder: frontend-developer | Depends on: T6
 - Spec: sections 5.3, 5.4, 8.4; design.md (section D, marquee)
 - Scope: `src/components/sections/{Stack,Marquee}.tsx`, `src/components/interactive/StackExplorer.tsx`, `src/lib/stack.ts` additions (`projectsBySkill`, `getStackItems`), `tests/unit/stack.test.ts` extensions, `e2e/stack.spec.ts`, parity additions.

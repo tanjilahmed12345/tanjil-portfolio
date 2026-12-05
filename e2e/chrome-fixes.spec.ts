@@ -191,8 +191,18 @@ test.describe("review fixes", () => {
       });
     });
 
+    // Click and last scroll timestamps on the page clock: the budget below is about how long the
+    // lock took to release, which must not include test-runner latency.
+    await page.evaluate(() => {
+      const w = window as unknown as { __clickAt: number | null; __lastScrollAt: number };
+      w.__clickAt = null;
+      w.__lastScrollAt = 0;
+      document.addEventListener("click", () => (w.__clickAt ??= performance.now()), true);
+      window.addEventListener("scroll", () => (w.__lastScrollAt = performance.now()), {
+        passive: true,
+      });
+    });
     const target = nav.locator('a[href="#contact"]');
-    const t0 = Date.now();
     await target.click();
     await expect(target).toHaveAttribute("aria-current", "location", { timeout: 500 });
     // Wait for the scroll to actually finish (stable for 400ms, i.e. longer than the lock's 120ms).
@@ -221,7 +231,13 @@ test.describe("review fixes", () => {
 
     // The lock was released by the position-stable path, well before the 5s ceiling and without
     // any scrollend: a later scroll-position change moves the active link again.
-    expect(Date.now() - t0).toBeLessThan(4500);
+    const { clickAt, lastScrollAt } = await page.evaluate(() => {
+      const w = window as unknown as { __clickAt: number; __lastScrollAt: number };
+      return { clickAt: w.__clickAt, lastScrollAt: w.__lastScrollAt };
+    });
+    expect(lastScrollAt - clickAt + 400, "click to stable on the page clock (ms)").toBeLessThan(
+      4500,
+    );
     await page.evaluate(() => {
       const el = document.getElementById("stack")!;
       window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 100, behavior: "instant" });

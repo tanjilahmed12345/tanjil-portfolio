@@ -464,6 +464,14 @@ test.describe("hero accessibility", () => {
       await page.goto("/");
       await expect(canvasOf(page)).toHaveAttribute("data-ready", "1");
       await page.waitForTimeout(2200); // entrance animations finished: contrast is measured at rest
+      // A rotating row fades in from opacity 0 (sub-in), and axe samples whatever opacity it finds,
+      // so measure the resting state: pause the panel, then let any in-flight fade finish.
+      // (Reduced motion never rotates and hides the control, so there is nothing to pause.)
+      if (project() !== "reduced-motion") {
+        await page.locator("[data-sub-pause]").click();
+        await expect(page.locator("[data-sub-pause]")).toHaveAttribute("aria-pressed", "true");
+        await page.waitForTimeout(900);
+      }
       const results = await new AxeBuilder({ page }).analyze();
       const bad = results.violations.filter(
         (v) => v.impact === "serious" || v.impact === "critical",

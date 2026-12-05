@@ -185,15 +185,15 @@ test.describe("scroll cue", () => {
 });
 
 test.describe("submissions panel pause and focus", () => {
-  const head = (page: Page) =>
-    panelOf(page)
-      .locator("ol > li")
-      .first()
-      .evaluate((el) => (el.textContent ?? "").trim());
+  // Plain page.evaluate (no element resolution): these are polled hundreds of times on a paused
+  // fake clock, where locator-based evaluation can stall under heavy parallel load.
   const rowTexts = (page: Page): Promise<string[]> =>
-    panelOf(page)
-      .locator("ol > li")
-      .evaluateAll((els) => els.map((el) => (el.textContent ?? "").trim()));
+    page.evaluate(() =>
+      Array.from(document.querySelectorAll('[aria-label="Recent submissions"] ol > li'), (el) =>
+        (el.textContent ?? "").trim(),
+      ),
+    );
+  const head = async (page: Page) => (await rowTexts(page))[0] ?? "";
   const now = (page: Page) => page.evaluate(() => Date.now());
 
   /** Advance fake time in 50ms steps until a new row appears (Running); resolves its timestamp. */
@@ -240,6 +240,60 @@ test.describe("submissions panel pause and focus", () => {
       await page.waitForTimeout(40);
     }
     expect(await rowTexts(page)).not.toEqual(frozen);
+  });
+
+  test("a project dialog opened from a row freezes the panel; closing returns to the same project and cycling resumes", async ({
+    page,
+  }) => {
+    test.slow(); // long fake-clock walk: three times the default timeout under parallel load
+    test.skip(project() !== "desktop", "motion behaviour is asserted once, on desktop");
+    await page.clock.install();
+    await page.goto("/");
+    await expect(panelOf(page)).toBeVisible();
+    // Time now moves only when `runFor` says so, so the cadence check below is exact.
+    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 5000)));
+    await page.waitForTimeout(400);
+    await page.mouse.move(5, 5);
+    // Let a few rows arrive first, so the opener is not an original row.
+    await page.clock.runFor(6000);
+    await page.waitForTimeout(100);
+
+    const row = panelOf(page).locator("a.sub-name").nth(2);
+    await row.scrollIntoViewIfNeeded();
+    const name = (await row.textContent())!.trim();
+    await row.click();
+    const dialog = page.locator("dialog[open]");
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator("h3")).toHaveText(name);
+    // Neither hover nor focus may be what holds the rows: only the open modal.
+    await page.mouse.move(5, 5);
+    await expect(page.locator("html")).toHaveAttribute("data-project-dialog-open", "");
+    const frozen = await rowTexts(page);
+    for (let i = 0; i < 3; i++) {
+      await page.clock.runFor(3000); // each step alone is longer than a 2600ms cycle
+      await page.waitForTimeout(40);
+    }
+    expect(await rowTexts(page)).toEqual(frozen);
+
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(page.locator("html")).not.toHaveAttribute("data-project-dialog-open");
+    await expect(row).toBeFocused();
+    expect((await row.textContent())!.trim()).toBe(name);
+    expect(await rowTexts(page)).toEqual(frozen);
+
+    // Hand control back to the Pause button (a focused row link would hold the panel on its own).
+    const pause = page.getByRole("button", { name: "Pause animation" });
+    await pause.focus();
+    await expect(pause).toBeFocused();
+    await page.mouse.move(5, 5);
+    const first = await untilPush(page, 6000);
+    expect(first).not.toBeNull();
+    expect(await rowTexts(page)).not.toEqual(frozen);
+    // One interval, not two: the next row is a normal 2600ms later.
+    const second = await untilPush(page, 6000);
+    expect(second).not.toBeNull();
+    expect(Math.abs(second! - first! - 2600)).toBeLessThanOrEqual(200);
   });
 
   test("after pause then resume the next row arrives on schedule, not early or late", async ({

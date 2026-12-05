@@ -2,7 +2,13 @@ import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { profile } from "../src/content/profile";
 import { SECTIONS } from "../src/content/sections";
-import { collectErrors, skipBoot } from "./helpers";
+import {
+  collectErrors,
+  recordTimeline,
+  skipBoot,
+  timelineAfterAppearance,
+  timelineAfterRemoval,
+} from "./helpers";
 
 const ratingSnapshot = JSON.parse(
   readFileSync(new URL("../src/content/codeforces-rating.json", import.meta.url), "utf8"),
@@ -39,21 +45,6 @@ async function scrollThrough(page: Page): Promise<void> {
     window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }),
   );
   await page.waitForTimeout(150);
-}
-
-/** Wait (rAF-polled, so the deadline is tight) for an <html> attribute to appear or disappear. */
-async function htmlAttribute(
-  page: Page,
-  name: string,
-  present: boolean,
-  t0: number,
-  deadlineMs: number,
-): Promise<void> {
-  await page.waitForFunction(
-    ([n, want]) => document.documentElement.hasAttribute(n as string) === want,
-    [name, present],
-    { polling: "raf", timeout: Math.max(1, deadlineMs - (Date.now() - t0)) },
-  );
 }
 
 const sectionsNav = (page: Page) => page.getByRole("navigation", { name: "Sections", exact: true });
@@ -304,7 +295,9 @@ test.describe("intro boot", () => {
     page,
   }) => {
     const errors = collectErrors(page);
-    const t0 = Date.now();
+    // The duration is measured on the page's own clock, from the overlay's own animation start to
+    // the moment data-boot is removed, so a loaded machine cannot stretch it.
+    await recordTimeline(page, ["data-boot"]);
     await page.goto("/", { waitUntil: "domcontentloaded" });
     const boot = page.locator("#boot");
     const html = page.locator("html");
@@ -315,10 +308,10 @@ test.describe("intro boot", () => {
     await expect(boot.getByRole("button", { name: /Skip intro/ })).toBeFocused();
     // Mid-sequence the counter is running, later the verdict replaces it.
     await expect(boot.locator(".boot-ok")).toBeVisible();
-    await expect(html).not.toHaveAttribute("data-boot", /.*/, {
-      timeout: 1400 - (Date.now() - t0),
-    });
-    expect(Date.now() - t0).toBeLessThan(1400);
+    const timeline = await timelineAfterRemoval(page, "data-boot");
+    expect(timeline.bootStart, "the overlay's animation started").not.toBeNull();
+    const duration = timeline.attributes["data-boot"]!.off! - timeline.bootStart!;
+    expect(duration, "boot duration on the page clock (ms)").toBeLessThan(1400);
     await expect(boot).toBeHidden();
     await expect(page.locator("#main")).not.toHaveAttribute("inert", /.*/);
     expect(await page.evaluate(() => sessionStorage.getItem("boot-seen"))).toBe("1");
@@ -332,6 +325,7 @@ test.describe("intro boot", () => {
 
   for (const how of ["Escape", "click", "Skip button"] as const) {
     test(`dismisses immediately on ${how}`, async ({ page }) => {
+      await recordTimeline(page, ["data-boot"]);
       await page.goto("/", { waitUntil: "domcontentloaded" });
       const boot = page.locator("#boot");
       await expect(boot).toBeVisible();
@@ -339,7 +333,10 @@ test.describe("intro boot", () => {
       if (how === "Escape") await page.keyboard.press("Escape");
       else if (how === "click") await boot.click({ position: { x: 40, y: 200 } });
       else await boot.getByRole("button", { name: /Skip intro/ }).click();
-      await expect(page.locator("html")).not.toHaveAttribute("data-boot", /.*/, { timeout: 450 });
+      // "Immediately" is the 160ms skip fade: input to removal on the page clock, not wall-clock.
+      const timeline = await timelineAfterRemoval(page, "data-boot");
+      expect(timeline.input, "the dismissing input reached the page").not.toBeNull();
+      expect(timeline.attributes["data-boot"]!.off! - timeline.input!).toBeLessThan(450);
       expect(await page.evaluate(() => sessionStorage.getItem("boot-seen"))).toBe("1");
       await expect(page.locator("#main")).not.toHaveAttribute("inert", /.*/);
     });
@@ -360,13 +357,14 @@ test.describe("intro boot", () => {
     test(`failsafe: with the client bundle blocked (${label}) the overlay is gone by 2.7s`, async ({
       page,
     }) => {
+      await recordTimeline(page, ["data-boot"]);
       await page.route(pattern, (route) => route.abort());
-      const t0 = Date.now();
       await page.goto("/", { waitUntil: "domcontentloaded" });
       await expect(page.locator("html")).toHaveAttribute("data-boot", "1");
       if (label === "scripts only") await expect(page.locator("#boot")).toBeVisible();
-      await htmlAttribute(page, "data-boot", false, t0, 2700);
-      expect(Date.now() - t0).toBeLessThan(2700);
+      // The deadline is measured from navigation start, which is the page's performance.now() origin.
+      const timeline = await timelineAfterRemoval(page, "data-boot");
+      expect(timeline.attributes["data-boot"]!.off!).toBeLessThan(2700);
       await expect(page.locator("#boot")).toBeHidden();
       await expect(page.locator("#main")).not.toHaveAttribute("inert", /.*/);
     });
@@ -476,8 +474,8 @@ test.describe("reveal", () => {
       page,
     }, testInfo) => {
       test.skip(testInfo.project.name === "reduced-motion");
+      await recordTimeline(page, ["data-reveal-all"]);
       await page.route(pattern, (route) => route.abort());
-      const t0 = Date.now();
       await page.goto("/", { waitUntil: "domcontentloaded" });
       const html = page.locator("html");
       await expect(html).toHaveAttribute("data-js", "1");
@@ -490,8 +488,8 @@ test.describe("reveal", () => {
           );
         expect(await opacity()).toBe("0");
       }
-      await htmlAttribute(page, "data-reveal-all", true, t0, 3200);
-      expect(Date.now() - t0).toBeLessThan(3200);
+      const timeline = await timelineAfterAppearance(page, "data-reveal-all");
+      expect(timeline.attributes["data-reveal-all"]!.on!).toBeLessThan(3200);
       const opacities = await page.evaluate(() =>
         Array.from(document.querySelectorAll("[data-reveal]")).map(
           (el) => getComputedStyle(el).opacity,
