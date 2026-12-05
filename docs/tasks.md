@@ -32,8 +32,8 @@ Common rules for every task: read the spec sections named in the task and the ma
 - Commands: `npm install && npm run typecheck && npm run lint && npm test && npm run build && npx playwright install chromium && npm run test:e2e`
 
 ## T2 — Typed content layer, parity tests, Codeforces snapshot script
-- Status: IN_PROGRESS
-- Current step: step 2 CODER (frontend-developer) implementing
+- Status: DONE
+- Current step: APPROVED after 2 review rounds; committed
 - Tier: Large (all site data) | Coder: frontend-developer | Depends on: T1
 - Spec: sections 5, 8.5 (data pipeline and transforms), 14
 - Scope:
@@ -49,7 +49,7 @@ Common rules for every task: read the spec sections named in the task and the ma
   2. Text fidelity: `richToPlain` of each of the 3 about paragraphs and 8 achievements equals the literal sentences in the source (test contains the literals); `&amp;` rendered as `&`; experience roles have no emoji.
   3. Every project `tech` token resolves via `normaliseStack`; an unknown token throws; `bKash / Nagad` and `i18n (EN / BN)` are not split; `nextjs` -> 5 projects (enjoying-mock, moneypilot, sunnah-cure, pharma-nest-bd, esmo-bd-group); `zod` -> enjoying-mock, pharma-nest-bd.
   4. Every project image and skill logo file exists; declared image dimensions match the file headers; all 45 files in `public/images/skills` are referenced; résumé PDFs in `public/` and `resume/` are byte-identical.
-  5. `formatDuration("Aug 2024 – Jul 2026") === "2 yrs"`, `("May 2024 – Jul 2024") === "3 mos"`, `("Mar 2024 – Present", new Date(2026,11,1))` returns `"2 yrs 9 mos"`, junk returns `""`.
+  5. `formatDuration("Aug 2024 – Jul 2026") === "2 yrs"`, `("May 2024 – Jul 2024") === "3 mos"`, `("Mar 2024 – Present", new Date(2026,10,1))` returns `"2 yrs 9 mos"` (inclusive months; corrected by orchestrator, Dec 2026 gives 10 mos), junk returns `""`.
   6. Codeforces: committed snapshot has 247 contests, first `newRating` 1398, last 1678, `maxRating` 1678, `rank` "expert"; `buildSeries` min 662/max 1678/domain `[600,1800]`; `validateSnapshot` rejects empty `contests`, non-increasing times and missing keys; `yearSummary` contest counts sum to 247.
   7. `node scripts/fetch-codeforces.mjs` with network disabled (e.g. `HTTPS_PROXY=http://127.0.0.1:9`) prints a warning, exits 0 and leaves the JSON file byte-unchanged (check with `git diff --exit-code src/content/codeforces-rating.json`); `--strict` exits 1; `npm run build` with `CF_REFRESH` unset makes no network call to codeforces.com.
   8. No `src/content` file imports React or `next/*`; `site.ts` is the only file reading `process.env`.
@@ -58,8 +58,8 @@ Common rules for every task: read the spec sections named in the task and the ma
 
 <!-- Carry-over from T1 review for T3: reuse the theme-script find-or-create contract for the single meta[name=theme-color] (never render it in JSX, never use viewport.themeColor); the 500-byte inline-script cap may be relaxed for the boot/failsafe logic; anchor offset comes only from html scroll-padding-top. -->
 ## T3 — Site chrome: header, section index, progress, theme, footer, reveal primitives, intro boot
-- Status: PLANNED
-- Current step: (empty)
+- Status: IN_PROGRESS
+- Current step: step 2 CODER (frontend-developer) implementing
 - Tier: Standard | Coder: frontend-developer | Depends on: T1, T2
 - Spec: sections 6, 7, 8.6, 8.7; design.md (header, footer, boot)
 - Scope:
