@@ -58,8 +58,8 @@ Common rules for every task: read the spec sections named in the task and the ma
 
 <!-- Carry-over from T1 review for T3: reuse the theme-script find-or-create contract for the single meta[name=theme-color] (never render it in JSX, never use viewport.themeColor); the 500-byte inline-script cap may be relaxed for the boot/failsafe logic; anchor offset comes only from html scroll-padding-top. -->
 ## T3 — Site chrome: header, section index, progress, theme, footer, reveal primitives, intro boot
-- Status: IN_PROGRESS
-- Current step: step 2 CODER (frontend-developer) implementing
+- Status: DONE
+- Current step: tester PASS round 2; reviewer round 2 confirmed all app fixes, its one required item (type error in a test QA was mid-edit on) verified resolved by orchestrator (typecheck + lint clean); committed
 - Tier: Standard | Coder: frontend-developer | Depends on: T1, T2
 - Spec: sections 6, 7, 8.6, 8.7; design.md (header, footer, boot)
 - Scope:
@@ -79,9 +79,10 @@ Common rules for every task: read the spec sections named in the task and the ma
   9. `npm run typecheck`, `lint`, `test`, `build`, `test:e2e` pass; no console errors.
 - Commands: `npm run typecheck && npm run lint && npm test && npm run build && npm run test:e2e`
 
+<!-- Carry-over for T4+: component CSS lives in @layer components / base in globals.css (keep it that way); optional nits left from T3 review: guard CountUp setShown after unmount, move BootController inert assignment after getAnimations(), active-section lock lasts up to 5s when clicking the already-visible section. -->
 ## T4 — Hero: statement, submissions panel, canvas field
-- Status: PLANNED
-- Current step: (empty)
+- Status: IN_PROGRESS
+- Current step: step 2 CODER (frontend-developer) implementing
 - Tier: Standard | Coder: frontend-developer | Depends on: T3
 - Spec: sections 6, 8.1; design.md (hero, field, judge rows)
 - Scope: `src/components/sections/Hero.tsx`, `src/components/interactive/{SubmissionsPanel,HeroField}.tsx`, `src/components/ui/Verdict.tsx`, hero tweaks in `globals.css`, `src/app/page.tsx` mounts Hero; `e2e/hero.spec.ts`.

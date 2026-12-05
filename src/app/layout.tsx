@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
+import { Boot } from "@/components/chrome/Boot";
+import { Footer } from "@/components/chrome/Footer";
+import { Header } from "@/components/chrome/Header";
 import { THEME_COLORS, THEME_SCRIPT } from "@/lib/theme-script";
 import "./globals.css";
 
@@ -47,7 +50,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <a href="#main" className="skip-link">
           Skip to content
         </a>
-        <div id="top">{children}</div>
+        <Boot />
+        <Header />
+        <div id="top">
+          {children}
+          <Footer />
+        </div>
       </body>
     </html>
   );
