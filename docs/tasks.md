@@ -9,8 +9,8 @@ Common rules for every task: read the spec sections named in the task and the ma
 ---
 
 ## T1 — Scaffold Next.js/TS/Tailwind/tooling, remove CRA, tokens, fonts, layout shell
-- Status: IN_PROGRESS
-- Current step: step 2 CODER (frontend-developer) implementing
+- Status: DONE
+- Current step: APPROVED after 2 review rounds; committed
 - Tier: Large (replaces the build system) | Coder: frontend-developer | Depends on: design.md exists
 - Spec: sections 2, 3, 4, 7, 12, 13; design.md (tokens, type scale, shell)
 - Scope (create/change):
@@ -32,8 +32,8 @@ Common rules for every task: read the spec sections named in the task and the ma
 - Commands: `npm install && npm run typecheck && npm run lint && npm test && npm run build && npx playwright install chromium && npm run test:e2e`
 
 ## T2 — Typed content layer, parity tests, Codeforces snapshot script
-- Status: PLANNED
-- Current step: (empty)
+- Status: IN_PROGRESS
+- Current step: step 2 CODER (frontend-developer) implementing
 - Tier: Large (all site data) | Coder: frontend-developer | Depends on: T1
 - Spec: sections 5, 8.5 (data pipeline and transforms), 14
 - Scope:
@@ -56,6 +56,7 @@ Common rules for every task: read the spec sections named in the task and the ma
   9. `npm run typecheck`, `lint`, `test`, `build` pass.
 - Commands: `npm run cf:update && npm run typecheck && npm run lint && npm test && npm run build`
 
+<!-- Carry-over from T1 review for T3: reuse the theme-script find-or-create contract for the single meta[name=theme-color] (never render it in JSX, never use viewport.themeColor); the 500-byte inline-script cap may be relaxed for the boot/failsafe logic; anchor offset comes only from html scroll-padding-top. -->
 ## T3 — Site chrome: header, section index, progress, theme, footer, reveal primitives, intro boot
 - Status: PLANNED
 - Current step: (empty)

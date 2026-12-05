@@ -1,4 +1,6 @@
-build
+.next
 node_modules
-public/vendor
+public
 package-lock.json
+resume
+src/content/codeforces-rating.json
