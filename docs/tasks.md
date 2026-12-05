@@ -101,8 +101,8 @@ Common rules for every task: read the spec sections named in the task and the ma
 - Commands: `npm run typecheck && npm run lint && npm test && npm run build && npm run test:e2e`
 
 ## T5 — About (A) and Experience (B)
-- Status: IN_PROGRESS
-- Current step: step 2 CODER (frontend-developer) implementing
+- Status: DONE
+- Current step: tester PASS, reviewer APPROVE round 1 (2 recommended CSS tweaks applied by orchestrator, build + section e2e re-run green); committed
 - Tier: Standard | Coder: frontend-developer | Depends on: T3
 - Spec: sections 5.5, 8.6 (CountUp, Reveal), 14 (about, experience); design.md (sections A, B)
 - Scope: `src/components/sections/{About,Experience}.tsx`, additions to `e2e/parity.spec.ts`, `e2e/chrome.spec.ts` tweaks if needed, `src/app/page.tsx`.
@@ -117,9 +117,10 @@ Common rules for every task: read the spec sections named in the task and the ma
   7. `npm run typecheck`, `lint`, `test`, `build`, `test:e2e` pass.
 - Commands: `npm run typecheck && npm run lint && npm test && npm run build && npm run test:e2e`
 
+<!-- Carry-over for T6+: CountUp duration token is 1400ms vs spec 8.6 1100ms (accepted, design.md wins visually); dead CSS to remove in T10 cleanup: .badge:focus-visible rules, .about-badge-wrap class; Experience 'Related projects' chips link to #project-<slug> and must open the T6 dialog. -->
 ## T6 — Projects (C): filter, cards, dialog, deep link
-- Status: PLANNED
-- Current step: (empty)
+- Status: IN_PROGRESS
+- Current step: step 2 CODER (frontend-developer) implementing
 - Tier: Standard | Coder: frontend-developer | Depends on: T3, T2
 - Spec: sections 6, 8.3, 10 (images); design.md (section C, card, dialog)
 - Scope: `src/components/sections/Projects.tsx`, `src/components/interactive/{ProjectFilter,ProjectDialog}.tsx`, `src/components/ui/Dialog.tsx`, `src/lib/dialog-hash.ts` (pure helpers: parse hash, build pushState args), `tests/unit/dialog-hash.test.ts`, `e2e/projects.spec.ts`, parity additions.

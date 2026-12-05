@@ -16,6 +16,8 @@ interface RevealProps {
   threshold?: number;
   /** IntersectionObserver rootMargin. The default shrinks the viewport's bottom edge by 8%. */
   rootMargin?: string;
+  /** Passed through to the element (e.g. a name on a list item). */
+  "aria-label"?: string;
 }
 
 const DEFAULT_MARGIN = "0px 0px -8% 0px";
@@ -67,6 +69,7 @@ export function Reveal({
   variant = "default",
   threshold = 0.15,
   rootMargin = DEFAULT_MARGIN,
+  "aria-label": ariaLabel,
 }: RevealProps) {
   const ref = useRef<HTMLElement>(null);
   const [revealed, setRevealed] = useState(false);
@@ -84,6 +87,7 @@ export function Reveal({
       ref={ref as never}
       className={className}
       style={style}
+      aria-label={ariaLabel}
       data-reveal={variant === "default" ? "" : variant}
       data-revealed={revealed ? "" : undefined}
     >

@@ -2162,3 +2162,542 @@
     }
   }
 }
+
+/* ------------------------------------------------------------------------------------------
+   A About (design.md 6.3) and B Experience (design.md 6.4)
+   ------------------------------------------------------------------------------------------ */
+
+@layer components {
+  .about-grid {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .about-portrait-col {
+    min-width: 0;
+  }
+
+  .about-copy-col {
+    min-width: 0;
+  }
+
+  /* From md the portrait is a capped supporting card, sticky beside the story. */
+  @media (min-width: 48rem) {
+    .about-grid {
+      --badge-w: clamp(14rem, 22vw, 20rem);
+      grid-template-columns: var(--badge-w) minmax(0, 1fr);
+      column-gap: clamp(2rem, 3vw, 3rem);
+      align-items: start;
+    }
+    .about-portrait-col {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+    }
+  }
+
+  /* Portrait badge: a contestant-badge card. Below md it is a compact row (88px thumbnail, name
+     and caption beside it) so the story starts on the first screen. The studio photo is rendered
+     monochrome so its white backdrop reads as a soft grey stock instead of a glaring panel (dark
+     also dims it a touch); hover or focus eases back to full colour (filter only). */
+  .badge {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.875rem;
+    margin: 0;
+    padding: 10px;
+    border: var(--hairline) solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface-1);
+  }
+
+  .badge-frame {
+    position: relative;
+    overflow: hidden;
+    border-radius: 10px;
+    background: var(--surface-3);
+  }
+
+  .badge-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgb(14 14 16 / 0.12);
+    pointer-events: none;
+  }
+
+  .badge-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    object-position: 50% 30%;
+    transform: scale(1.3);
+    transform-origin: 50% 36%;
+    filter: grayscale(1) contrast(1.05);
+    transition: filter var(--dur-base) var(--ease-out);
+  }
+
+  :root:not([data-theme="light"]) .badge-photo {
+    filter: grayscale(1) contrast(1.05) brightness(0.84);
+  }
+
+  :root:not([data-theme="light"]) .badge-frame::after {
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  }
+
+  @media (hover: hover) {
+    .badge:hover .badge-photo {
+      filter: none;
+    }
+  }
+
+  .badge:focus-visible .badge-photo {
+    filter: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    /* No colour restore and no transition: the portrait stays monochrome. */
+    .badge .badge-photo,
+    .badge:hover .badge-photo,
+    .badge:focus-visible .badge-photo {
+      transition: none;
+    }
+    .badge:hover .badge-photo,
+    .badge:focus-visible .badge-photo {
+      filter: grayscale(1) contrast(1.05);
+    }
+    :root:not([data-theme="light"]) .badge:hover .badge-photo,
+    :root:not([data-theme="light"]) .badge:focus-visible .badge-photo {
+      filter: grayscale(1) contrast(1.05) brightness(0.84);
+    }
+  }
+
+  .badge-caption {
+    display: grid;
+    gap: 0.125rem;
+    min-width: 0;
+  }
+
+  @media (min-width: 48rem) {
+    .badge {
+      display: block;
+    }
+    .badge-photo {
+      aspect-ratio: 4 / 5;
+      object-position: 50% 28%;
+      transform: none;
+    }
+    .badge-caption {
+      padding: 0.875rem 0.375rem 0.25rem;
+    }
+  }
+
+  .badge-name {
+    font-weight: 600;
+    font-size: 1rem;
+    line-height: 1.3;
+    color: var(--text-1);
+  }
+
+  .badge-sub {
+    color: var(--text-3);
+  }
+
+  .about-eyebrow {
+    margin: 0 0 1rem;
+    color: var(--accent);
+  }
+
+  .about-heading {
+    max-width: 22ch;
+    margin: 0;
+  }
+
+  .about-copy {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+
+  .about-paragraph {
+    max-width: 60ch;
+    margin: 0;
+    font-size: clamp(1.125rem, 1.042rem + 0.37vw, 1.375rem);
+    line-height: 1.55;
+    letter-spacing: -0.011em;
+    color: var(--text-2);
+  }
+
+  .about-paragraph strong {
+    font-weight: 600;
+    color: var(--text-1);
+  }
+
+  /* Stats: numerals are sized to the cell (container query) so "2,000+" in tabular mono always
+     fits its column; the cap is the mono-stat token. Dividers are 1px lines. */
+  .about-stats {
+    --stat-cols: 2;
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: repeat(var(--stat-cols), minmax(0, 1fr));
+    margin: 3rem 0 0;
+    padding: 0;
+    list-style: none;
+    border-block: var(--hairline) solid var(--line);
+  }
+
+  @media (min-width: 64rem) {
+    .about-stats {
+      --stat-cols: 4;
+    }
+  }
+
+  .about-stat {
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 1.5rem 0.75rem 1.5rem 1rem;
+    border-left: var(--hairline) solid var(--line);
+  }
+
+  .about-stat:nth-child(2n + 1) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .about-stat:nth-child(n + 3) {
+    border-top: var(--hairline) solid var(--line);
+  }
+
+  @media (min-width: 64rem) {
+    .about-stat:nth-child(n) {
+      padding-left: 1rem;
+      border-left: var(--hairline) solid var(--line);
+      border-top: 0;
+    }
+    .about-stat:first-child {
+      padding-left: 0;
+      border-left: 0;
+    }
+  }
+
+  .about-stat-value {
+    display: block;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-size: clamp(1.75rem, 1.9rem + 2.2vw, 4rem);
+    font-size: clamp(
+      1.75rem,
+      calc((100cqi / var(--stat-cols) - 1.75rem) / 3.5),
+      clamp(2.5rem, 1.9rem + 2.2vw, 4rem)
+    );
+  }
+
+  .about-stat-label {
+    color: var(--text-3);
+    text-wrap: balance;
+  }
+
+  /* Facts: definition list, label and icon left, value right; hairline between rows. */
+  .about-facts {
+    margin: 0;
+    padding: 0;
+  }
+
+  .about-fact {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+    padding-block: 1rem;
+    border-bottom: var(--hairline) solid var(--line);
+  }
+
+  @media (min-width: 30rem) {
+    .about-fact {
+      grid-template-columns: 9rem minmax(0, 1fr);
+      align-items: baseline;
+      gap: 1rem;
+    }
+  }
+
+  .about-fact-label {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin: 0;
+    color: var(--text-3);
+  }
+
+  .about-fact-icon {
+    flex: none;
+    color: var(--text-3);
+  }
+
+  .about-fact-value {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--text-1);
+  }
+
+  /* ---- B Experience ---- */
+
+  .exp-timeline {
+    --node: 0.625rem;
+    --node-top: 0.3rem;
+    --line-x: 0.75rem;
+    position: relative;
+  }
+
+  .exp-roles {
+    display: grid;
+    gap: 2.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 48rem) {
+    .exp-timeline {
+      --node-top: 0.55rem;
+      --exp-meta: max(11rem, calc(25% - 0.625rem));
+      --line-x: calc(var(--exp-meta) + 1.25rem);
+    }
+    .exp-roles {
+      gap: 3.5rem;
+    }
+  }
+
+  /* The rail: a 1px strong line with an accent twin that draws with scroll. Both start at the
+     first node's centre. Without scroll-timeline support or under reduced motion the accent line
+     rests fully drawn. */
+  .exp-line,
+  .exp-line-fill {
+    position: absolute;
+    top: calc(var(--node-top) + var(--node) / 2);
+    bottom: 0;
+    left: var(--line-x);
+    width: 1px;
+    margin-left: -0.5px;
+  }
+
+  .exp-line {
+    background: var(--line-strong);
+  }
+
+  .exp-line-fill {
+    background: var(--accent);
+    transform-origin: top;
+  }
+
+  @keyframes exp-fill {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .exp-line-fill {
+        animation: exp-fill linear both;
+        animation-timeline: view();
+        animation-range: cover 20% cover 70%;
+      }
+    }
+  }
+
+  .exp-role {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    grid-template-areas:
+      "node meta"
+      "node body";
+    column-gap: 0;
+    row-gap: 0.5rem;
+  }
+
+  @media (min-width: 48rem) {
+    .exp-role {
+      grid-template-columns: var(--exp-meta) 2.5rem minmax(0, 1fr);
+      grid-template-areas: "meta node body";
+      row-gap: 0;
+    }
+  }
+
+  .exp-meta {
+    grid-area: meta;
+    display: flex;
+    gap: 0.75rem;
+    align-items: baseline;
+    padding-top: 0.15rem;
+  }
+
+  @media (min-width: 48rem) {
+    .exp-meta {
+      display: block;
+      padding-top: 0.5rem;
+      padding-right: 0.5rem;
+    }
+  }
+
+  .exp-meta > p {
+    margin: 0;
+  }
+
+  .exp-duration {
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--text-2);
+  }
+
+  .exp-length {
+    color: var(--text-3);
+  }
+
+  .exp-node {
+    grid-area: node;
+    justify-self: center;
+    align-self: start;
+    position: relative;
+    z-index: 1;
+    box-sizing: border-box;
+    width: var(--node);
+    height: var(--node);
+    margin-top: var(--node-top);
+    border-radius: var(--radius-full);
+    border: var(--hairline) solid var(--border-control);
+    background: var(--bg);
+  }
+
+  .exp-role[data-current] .exp-node {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+
+  .exp-body {
+    grid-area: body;
+    min-width: 0;
+  }
+
+  .exp-title {
+    margin: 0;
+  }
+
+  .exp-org {
+    margin: 0.25rem 0 0;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--text-2);
+  }
+
+  .exp-details {
+    display: grid;
+    gap: 0.875rem;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: exp-item;
+  }
+
+  .exp-item {
+    position: relative;
+    max-width: 64ch;
+    padding-left: 2.5rem;
+    counter-increment: exp-item;
+    font-size: clamp(1rem, 0.95rem + 0.14vw, 1.0625rem);
+    line-height: 1.65;
+    letter-spacing: -0.006em;
+    color: var(--text-2);
+  }
+
+  .exp-item::before {
+    content: counter(exp-item, decimal-leading-zero);
+    content: counter(exp-item, decimal-leading-zero) / "";
+    position: absolute;
+    left: 0;
+    top: 0.2rem;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums slashed-zero;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    letter-spacing: 0;
+    color: var(--text-3);
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .exp-item:hover::before {
+      color: var(--accent);
+    }
+  }
+
+  .exp-related {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    margin-top: 1.5rem;
+    padding-left: 2.5rem;
+  }
+
+  .exp-related-label {
+    margin: 0;
+    color: var(--text-3);
+  }
+
+  .exp-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .exp-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2.25rem;
+    padding-inline: 0.875rem 0.625rem;
+    border: var(--hairline) solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface-2);
+    color: var(--text-1);
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .exp-chip-arrow {
+    width: 0.875rem;
+    height: 0.875rem;
+    color: var(--text-3);
+    transition:
+      transform var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .exp-chip:active {
+    transform: translateY(1px) scale(0.985);
+  }
+
+  @media (hover: hover) {
+    .exp-chip:hover {
+      border-color: var(--border-control);
+      background: var(--surface-3);
+    }
+    .exp-chip:hover .exp-chip-arrow {
+      transform: translate(2px, -2px);
+      color: var(--accent);
+    }
+  }
+}

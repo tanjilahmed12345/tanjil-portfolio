@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { CountUp } from "@/components/ui/CountUp";
+import { About } from "@/components/sections/About";
+import { Experience } from "@/components/sections/Experience";
 import { Hero } from "@/components/sections/Hero";
 import { Section } from "@/components/ui/Section";
 import { about } from "@/content/about";
@@ -36,13 +38,21 @@ const META: Record<string, ReactNode> = {
   contact: profile.availability,
 };
 
-// T4: the hero. The lettered shells below it get their content in T5 to T9.
+// Section bodies by id. Sections without an entry stay empty shells until T6 to T9.
+const BODIES: Record<string, ReactNode> = {
+  about: <About />,
+  experience: <Experience />,
+};
+
+// T5: hero, About, Experience. The remaining lettered shells get content in T6 to T9.
 export default function Home() {
   return (
     <main id="main" tabIndex={-1}>
       <Hero />
       {SECTIONS.map((section) => (
-        <Section key={section.id} section={section} meta={META[section.id]} />
+        <Section key={section.id} section={section} meta={META[section.id]}>
+          {BODIES[section.id]}
+        </Section>
       ))}
     </main>
   );

@@ -1,0 +1,100 @@
+import { expect, test } from "@playwright/test";
+import { about } from "../src/content/about";
+import { experience } from "../src/content/experience";
+import { richToPlain } from "../src/lib/rich-text";
+import { skipBoot } from "./helpers";
+
+/**
+ * Content parity (spec 14), rendered text vs the content modules and the literals in the spec.
+ * Rows covered so far: about (T5) and experience (T5). Later tasks append their rows.
+ */
+test.describe("parity: about", () => {
+  test.beforeEach(async ({ page }) => {
+    await skipBoot(page);
+    await page.goto("/");
+  });
+
+  test("eyebrow, heading and the three paragraphs", async ({ page }) => {
+    const section = page.locator("#about");
+    await expect(section).toContainText("My story");
+    await expect(section.locator("h3")).toHaveText(
+      "From competitive programming to production code.",
+    );
+    await expect(section.locator("p.about-paragraph")).toHaveText([
+      "My path into software started with competitive programming. Solving 2,000+ problems and qualifying for the ICPC Asia Dhaka Regional taught me to break hard problems down and write code that is both correct and efficient.",
+      "At Technext Limited I turned that into production work: the pricing platform UI for GreySheet, a 140+ page multilingual SaaS site for OneSuite, and Shopify storefronts for brands in the USA. I learned to ship on deadlines, across Dev, Beta and Production, as part of a real team.",
+      "Today I build complete products on my own, from database schema to deployment, with Next.js, Django REST Framework and PostgreSQL. I care about clean architecture, fast pages and interfaces that feel effortless to use.",
+    ]);
+    await expect(section.locator("p.about-paragraph")).toHaveText(
+      about.paragraphs.map(richToPlain),
+    );
+    await expect(section.locator("p.about-paragraph strong")).toHaveText([
+      "competitive programming",
+      "ICPC Asia Dhaka Regional",
+      "Technext Limited",
+      "Next.js, Django REST Framework and PostgreSQL",
+    ]);
+  });
+
+  test("four stats and four facts", async ({ page }) => {
+    const stats = page.locator("#about ul.about-stats > li");
+    await expect(stats.locator(".count-up .sr-only")).toHaveText(["2+", "11", "2,000+", "2"]);
+    await expect(stats.locator(".about-stat-label")).toHaveText([
+      "Years in industry",
+      "Projects shipped",
+      "Problems solved",
+      "IEEE papers",
+    ]);
+    const facts = page.locator("#about dl.about-facts > div");
+    await expect(facts.locator("dd")).toHaveText([
+      "Sylhet, Bangladesh",
+      "B.Sc. in CSE, CGPA 3.80",
+      "English, Bengali, Hindi, Urdu",
+      "Expert, max rating 1678",
+    ]);
+    await expect(facts.locator("dt")).toHaveText([
+      "Based in",
+      "Education",
+      "Languages",
+      "Codeforces",
+    ]);
+  });
+});
+
+test.describe("parity: experience", () => {
+  test.beforeEach(async ({ page }) => {
+    await skipBoot(page);
+    await page.goto("/");
+  });
+
+  test("two roles with organisation, duration, computed length and bullets", async ({ page }) => {
+    const roles = page.locator("#experience ul.exp-roles > li");
+    await expect(roles).toHaveCount(2);
+    await expect(roles.locator("h3")).toHaveText([
+      "Junior Software Engineer",
+      "Intern Software Engineer",
+    ]);
+    await expect(roles.locator(".exp-org")).toHaveText(["Technext Limited", "Technext Limited"]);
+    await expect(roles.locator(".exp-duration")).toHaveText([
+      "Aug 2024 – Jul 2026",
+      "May 2024 – Jul 2024",
+    ]);
+    await expect(roles.locator(".exp-length")).toHaveText(["2 yrs", "3 mos"]);
+    await expect(roles.nth(0).locator("ul.exp-details > li")).toHaveCount(4);
+    await expect(roles.nth(1).locator("ul.exp-details > li")).toHaveCount(2);
+    for (const [i, item] of experience.entries()) {
+      await expect(roles.nth(i).locator("ul.exp-details > li")).toHaveText([...item.details]);
+    }
+  });
+
+  test("related project chips link to the project hashes", async ({ page }) => {
+    const chips = page.locator("#experience a.exp-chip");
+    await expect(chips).toHaveText(["GreySheet", "OneSuite", "Bmboo Lighting", "DermaQuest"]);
+    expect(await chips.evaluateAll((els) => els.map((el) => el.getAttribute("href")))).toEqual([
+      "#project-greysheet",
+      "#project-onesuite",
+      "#project-bmboo-lighting",
+      "#project-dermaquest",
+    ]);
+  });
+});
