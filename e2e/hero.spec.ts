@@ -154,6 +154,10 @@ test.describe("submissions panel", () => {
     await page.goto("/");
     await expect(panelOf(page)).toBeVisible();
     await page.waitForTimeout(400);
+    // install() leaves the fake clock running in real time, so a slow CPU-starved moment between
+    // two samples could let a whole Running phase (900ms) pass unseen. Freeze it: from here only
+    // step() moves time, so every sample sees the row exactly one 500ms step after the last.
+    await page.clock.pauseAt(new Date(Date.now() + 50));
     const before = await panelOf(page).boundingBox();
 
     const expected = Array.from(

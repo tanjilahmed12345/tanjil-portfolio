@@ -1,13 +1,15 @@
 import { expect, test } from "@playwright/test";
 import { about } from "../src/content/about";
 import { experience } from "../src/content/experience";
+import { marqueeWords } from "../src/content/marquee";
 import { projects } from "../src/content/projects";
 import { richToPlain } from "../src/lib/rich-text";
+import { getStackItems } from "../src/lib/stack";
 import { skipBoot } from "./helpers";
 
 /**
  * Content parity (spec 14), rendered text vs the content modules and the literals in the spec.
- * Rows covered so far: about (T5), experience (T5) and projects (T6). Later tasks append their rows.
+ * Rows covered so far: about (T5), experience (T5), projects (T6) and stack + marquee (T7). Later tasks append their rows.
  */
 test.describe("parity: about", () => {
   test.beforeEach(async ({ page }) => {
@@ -117,5 +119,50 @@ test.describe("parity: projects", () => {
     await expect(page.locator("#projects .project-index")).toHaveText(
       projects.map((_, i) => `C.${String(i + 1).padStart(2, "0")}`),
     );
+  });
+});
+
+test.describe("parity: stack", () => {
+  test.beforeEach(async ({ page }) => {
+    await skipBoot(page);
+    await page.goto("/");
+  });
+
+  test("the six layers hold all 78 item names and the marquee shows the 14 words", async ({
+    page,
+  }) => {
+    await expect(page.locator("#stack h3")).toHaveText([
+      "Interface",
+      "Application & API",
+      "Data",
+      "Platform & delivery",
+      "Quality (cross-cutting)",
+      "Foundations",
+    ]);
+    const names = await page
+      .locator("#stack .stack-chip-name")
+      .evaluateAll((els) => els.map((el) => el.firstChild?.textContent ?? ""));
+    expect([...names].sort()).toEqual(
+      getStackItems()
+        .map((i) => i.name)
+        .sort(),
+    );
+    await expect(page.locator(".marquee-list:not([aria-hidden]) li")).toHaveText([...marqueeWords]);
+    await expect(page.locator(".marquee-list:not([aria-hidden]) li")).toHaveText([
+      "End-to-End Web App",
+      "Reliable",
+      "Responsive",
+      "Robust",
+      "Scalable",
+      "Secure",
+      "Accessible",
+      "User Friendly",
+      "Maintainable",
+      "Interactive",
+      "Optimized",
+      "Bilingual Ready",
+      "Production Grade",
+      "Feature-Rich",
+    ]);
   });
 });

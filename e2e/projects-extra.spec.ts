@@ -10,7 +10,8 @@ async function expectCleanState(page: Page) {
   await expect(dialog(page)).toHaveCount(0);
   expect(
     await page.evaluate(() => ({
-      inert: document.querySelectorAll("[inert]").length,
+      // the marquee's static aria-hidden duplicate is inert by design (T7); only dialog-set inert counts
+      inert: document.querySelectorAll("[inert]:not(.marquee-dup)").length,
       overflow: getComputedStyle(document.documentElement).overflow,
     })),
   ).toEqual({ inert: 0, overflow: "visible" });

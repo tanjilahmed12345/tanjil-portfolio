@@ -21,6 +21,7 @@ export function MobileMenu() {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
+      e.preventDefault(); // the menu owns this Esc (the Stack selection must not also clear)
       setOpen(false);
       button.current?.focus();
     };

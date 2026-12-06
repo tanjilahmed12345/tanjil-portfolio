@@ -140,8 +140,8 @@ Common rules for every task: read the spec sections named in the task and the ma
 
 <!-- Carry-over for T7+: full e2e run is ~6.5 min at 4 workers (playwright.config.ts) - run targeted specs while developing and the full suite once at the end; never assert wall-clock budgets from navigation (measure in-page or use page.clock); when a test clicks something that may be mid-transition, don't compare scrollY read before the click (use clickRecordingScroll in e2e/helpers.ts); project dialogs open via #project-<slug> links anywhere on the page and the loader sets data-project-dialog-open on <html>. -->
 ## T7 — Stack (D): request-path layers, skill explorer, marquee
-- Status: IN_PROGRESS
-- Current step: step 2 CODER (frontend-developer) implementing
+- Status: DONE
+- Current step: reviewer APPROVE; tester PASS round 3 (743 e2e passed x2, 214 unit); committed. Deferred to T10: zustand.svg 123KB, client bundle budget check, revealInRow only on :focus-visible, dead space in results panel at 1024px with <=5 chips
 - Tier: Standard | Coder: frontend-developer | Depends on: T6
 - Spec: sections 5.3, 5.4, 8.4; design.md (section D, marquee)
 - Scope: `src/components/sections/{Stack,Marquee}.tsx`, `src/components/interactive/StackExplorer.tsx`, `src/lib/stack.ts` additions (`projectsBySkill`, `getStackItems`), `tests/unit/stack.test.ts` extensions, `e2e/stack.spec.ts`, parity additions.
@@ -160,8 +160,8 @@ Common rules for every task: read the spec sections named in the task and the ma
 - Commands: `npm run typecheck && npm run lint && npm test && npm run build && npm run test:e2e`
 
 ## T8 — Competitive programming (E), Publications (F), Education & Leadership (G)
-- Status: PLANNED
-- Current step: (empty)
+- Status: IN_PROGRESS
+- Current step: step 2 CODER (frontend-developer) implementing
 - Tier: Standard | Coder: frontend-developer | Depends on: T3, T2
 - Spec: sections 5, 8.5 (render), 14; design.md (sections E, F, G)
 - Scope: `src/components/sections/{Competitive,Publications,EducationLeadership}.tsx`, `src/components/interactive/RatingGraph.tsx`, any `src/lib/rating.ts` additions needed by rendering (extend unit tests), `e2e/competitive.spec.ts`, parity additions.

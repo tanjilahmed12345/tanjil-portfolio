@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { projects, projectsBySkill } from "@/content/projects";
 import { CATEGORY_LAYER, STACK_LAYERS, TOKEN_TO_SKILL } from "@/content/stack";
-import { buildProjectsBySkill, getStackItems, normaliseStack } from "@/lib/stack";
+import { THEME_TOKENS, contrastRatio } from "@/lib/contrast";
+import {
+  buildProjectsBySkill,
+  getStackItems,
+  groupStackByLayer,
+  normaliseStack,
+} from "@/lib/stack";
 
 describe("normaliseStack", () => {
   it("resolves every project tech token (67 across 11 projects)", () => {
@@ -142,4 +148,58 @@ describe("stack items and layers", () => {
       if (id !== null) expect(ids.has(id), token).toBe(true);
     }
   });
+});
+
+describe("groupStackByLayer", () => {
+  const groups = groupStackByLayer();
+
+  it("returns the six layers in request-path order holding all 78 items once", () => {
+    expect(groups.map((g) => g.layer.label)).toEqual([
+      "Interface",
+      "Application & API",
+      "Data",
+      "Platform & delivery",
+      "Quality (cross-cutting)",
+      "Foundations",
+    ]);
+    const ids = groups.flatMap((g) => g.items.map((i) => i.id));
+    expect(ids).toHaveLength(78);
+    expect(new Set(ids).size).toBe(78);
+    expect(groups.map((g) => g.items.length)).toEqual([21, 11, 7, 15, 4, 20]);
+  });
+
+  it("keeps every item in its own layer", () => {
+    for (const g of groups) for (const i of g.items) expect(i.layer).toBe(g.layer.id);
+  });
+
+  it("places extras with the layer's first category and never starts a group on them", () => {
+    const platform = groups.find((g) => g.layer.id === "platform")!.items.map((i) => i.id);
+    expect(platform.indexOf("liquid")).toBe(platform.indexOf("wordpress") + 1);
+    expect(platform.indexOf("wpforms")).toBe(platform.indexOf("liquid") + 1);
+    for (const g of groups) for (const i of g.items) if (i.extra) expect(i.groupStart).toBe(false);
+  });
+
+  it("starts a group where the skills.ts category changes (Foundations: 3 groups)", () => {
+    const foundation = groups.find((g) => g.layer.id === "foundation")!.items;
+    expect(foundation.filter((i) => i.groupStart).map((i) => i.id)).toEqual([
+      "data-structures",
+      "problem-solving",
+    ]);
+    const server = groups.find((g) => g.layer.id === "server")!.items;
+    expect(server[0]!.id).toBe("zod");
+    expect(server.some((i) => i.groupStart)).toBe(false);
+  });
+});
+
+describe("skill highlight contrast (spec 8.4)", () => {
+  // Dimmed project cards keep their text colours (only the screenshot and chrome recede), so the
+  // text tokens must hold 4.5:1 on the card surfaces in both themes.
+  for (const theme of ["dark", "light"] as const) {
+    it(`${theme}: text-1 and text-2 on the card surfaces are >= 4.5:1`, () => {
+      const t = THEME_TOKENS[theme];
+      for (const fg of ["--text-1", "--text-2"] as const)
+        for (const bg of ["--surface-1", "--surface-2"] as const)
+          expect(contrastRatio(t[fg], t[bg]), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+    });
+  }
 });
