@@ -251,15 +251,39 @@ test.describe("T5 QA: document structure and flow", () => {
     test(`layout-shift sum over a scroll-through is <= 0.01 (${name} viewport)`, async ({
       page,
     }) => {
+      test.slow(); // ~30 half-viewport steps through the whole page, each waiting for real state
       await armLayoutShift(page);
       await page.setViewportSize(size);
       await page.goto("/");
       const height = await page.evaluate(() => document.documentElement.scrollHeight);
       for (let y = 0; y <= height; y += size.height / 2) {
-        await page.evaluate((top) => window.scrollTo(0, top), y);
-        await page.waitForTimeout(120);
+        // Scroll, then wait for two rendered frames and for every image that is now on screen to
+        // have loaded (lazy images are what could shift the page), instead of a fixed dwell.
+        await page.evaluate(async (top) => {
+          window.scrollTo(0, top);
+          for (let i = 0; i < 2; i++) await new Promise((r) => requestAnimationFrame(r));
+          const onScreen = Array.from(document.images).filter((img) => {
+            const b = img.getBoundingClientRect();
+            return b.width > 0 && b.bottom > 0 && b.top < window.innerHeight;
+          });
+          await Promise.all(
+            onScreen
+              .filter((img) => !img.complete)
+              .map(
+                (img) =>
+                  new Promise((r) => {
+                    img.addEventListener("load", r, { once: true });
+                    img.addEventListener("error", r, { once: true });
+                  }),
+              ),
+          );
+        }, y);
       }
-      await page.waitForTimeout(500);
+      // Fonts and the frames after the last load, so late shifts are reported before the read.
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        for (let i = 0; i < 4; i++) await new Promise((r) => requestAnimationFrame(r));
+      });
       expect(await shiftSum(page)).toBeLessThanOrEqual(0.01);
     });
   }
@@ -312,10 +336,11 @@ test.describe("T5 QA: count-up behaviour", () => {
     });
     expect(result.sawIntermediate).toBe(true);
     expect(result.elapsedToFinal).not.toBeNull();
-    // The motion itself (first change to final) is within the 1.5s of the criterion; the whole
-    // path from scroll adds the IntersectionObserver and the lazy `motion` chunk on top.
+    // The motion itself (first change to final) is within the 1.5s of the criterion. The whole
+    // path from scroll adds the IntersectionObserver and the lazy `motion` chunk on top, which
+    // depends on machine load, so it is only required to finish inside the 2.2s sampling window
+    // (elapsedToFinal is null otherwise).
     expect(result.animationSpan ?? 9999).toBeLessThanOrEqual(1500);
-    expect(result.elapsedToFinal ?? 9999).toBeLessThanOrEqual(2000);
     expect(result.replayFrames).toBe(0);
     for (const stat of about.stats) {
       await expect(

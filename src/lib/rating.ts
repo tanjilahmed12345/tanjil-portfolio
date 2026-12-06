@@ -161,6 +161,11 @@ export interface ProjectedPoint extends SeriesPoint {
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
+/** Position of `t` within [t0, t1] as 0..1. A zero-length span (one contest) maps to 0, never NaN. */
+export function timeFraction(t: number, t0: number, t1: number): number {
+  return t1 === t0 ? 0 : (t - t0) / (t1 - t0);
+}
+
 function toPadding(pad: number | Padding): Padding {
   return typeof pad === "number" ? { top: pad, right: pad, bottom: pad, left: pad } : pad;
 }
@@ -186,7 +191,7 @@ export function projectPoints(
   const plotH = h - p.top - p.bottom;
   return points.map((pt) => ({
     ...pt,
-    x: round2(p.left + (t1 === t0 ? 0 : ((pt.t - t0) / (t1 - t0)) * plotW)),
+    x: round2(p.left + timeFraction(pt.t, t0, t1) * plotW),
     y: round2(p.top + (1 - (pt.rating - d0) / (d1 - d0)) * plotH),
   }));
 }
@@ -205,22 +210,28 @@ export function projectPath(
 }
 
 /**
- * Nearest projected point to `xPx` (binary search on projected x, x ascending). Returns null for
- * no points or a non-finite coordinate.
+ * Index of the projected point nearest to `xPx` (binary search on projected x, x ascending).
+ * Returns -1 for no points or a non-finite coordinate.
  */
-export function nearestPoint<T extends { x: number }>(points: readonly T[], xPx: number): T | null {
-  if (points.length === 0 || !Number.isFinite(xPx)) return null;
+export function nearestIndex(points: readonly { x: number }[], xPx: number): number {
+  if (points.length === 0 || !Number.isFinite(xPx)) return -1;
   let lo = 0;
   let hi = points.length - 1;
   while (lo < hi) {
     const mid = (lo + hi) >> 1;
-    if ((points[mid] as T).x < xPx) lo = mid + 1;
+    if ((points[mid] as { x: number }).x < xPx) lo = mid + 1;
     else hi = mid;
   }
-  const after = points[lo] as T;
+  const after = points[lo] as { x: number };
   const before = points[lo - 1];
-  if (before && Math.abs(xPx - before.x) <= Math.abs(after.x - xPx)) return before;
-  return after;
+  if (before && Math.abs(xPx - before.x) <= Math.abs(after.x - xPx)) return lo - 1;
+  return lo;
+}
+
+/** Nearest projected point to `xPx`, or null for no points or a non-finite coordinate. */
+export function nearestPoint<T extends { x: number }>(points: readonly T[], xPx: number): T | null {
+  const i = nearestIndex(points, xPx);
+  return i < 0 ? null : (points[i] as T);
 }
 
 export interface YearRow {
@@ -257,4 +268,51 @@ export function yearSummary(points: readonly SeriesPoint[]): YearRow[] {
     }
   }
   return [...rows.values()].sort((a, b) => a.year - b.year);
+}
+
+export interface RatingStats {
+  current: number;
+  currentRank: string;
+  max: number;
+  contests: number;
+  /** `newRating` after the first rated contest. */
+  first: number;
+}
+
+/** Headline numbers for the stat row, all derived from the series (never typed by hand). */
+export function ratingStats(series: Series): RatingStats {
+  const first = series.points[0];
+  const last = series.points[series.points.length - 1];
+  if (!first || !last) throw new Error("ratingStats: empty series");
+  return {
+    current: last.rating,
+    currentRank: rankFor(last.rating).label,
+    max: series.max,
+    contests: series.points.length,
+    first: first.rating,
+  };
+}
+
+/** One tick per calendar year at 1 January 00:00 UTC, kept only when it falls inside [t0, t1]. */
+export function yearTicks(t0: number, t1: number): { year: number; t: number }[] {
+  const ticks: { year: number; t: number }[] = [];
+  const startYear = new Date(t0 * 1000).getUTCFullYear();
+  const endYear = new Date(t1 * 1000).getUTCFullYear();
+  for (let year = startYear; year <= endYear; year++) {
+    const t = Date.UTC(year, 0, 1) / 1000;
+    if (t >= t0 && t <= t1) ticks.push({ year, t });
+  }
+  return ticks;
+}
+
+const DATE_FORMAT = new Intl.DateTimeFormat("en-US", {
+  timeZone: "UTC",
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+});
+
+/** "Feb 23, 2020" (en-US, UTC) for a Unix time in seconds. */
+export function formatContestDate(t: number): string {
+  return DATE_FORMAT.format(new Date(t * 1000));
 }

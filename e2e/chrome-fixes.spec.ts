@@ -254,11 +254,21 @@ test.describe("review fixes", () => {
       testInfo.project.name === "reduced-motion",
       "the boot never arms under reduced motion",
     );
+    // The boot dismisses itself on a timer. Pause the page clock so the overlay stays up however
+    // slowly the key presses below are delivered on a loaded machine; only a key press may end it.
+    await page.clock.install();
+    await page.clock.pauseAt(new Date(Date.now() + 1000));
     await page.goto("/");
     const html = page.locator("html");
     await expect(html).toHaveAttribute("data-hydrated", "");
     await expect(html).toHaveAttribute("data-boot", "1"); // must be armed: fail, not skip
     await page.evaluate(() => {
+      // The overlay's CSS exit animation runs on real time, not the page clock: once it has begun,
+      // a key press is deliberately a no-op. Hold it so the key below always meets a live boot.
+      document
+        .getElementById("boot")
+        ?.getAnimations()
+        .forEach((anim) => anim.pause());
       const log: boolean[] = [];
       (window as unknown as { __prevented: boolean[] }).__prevented = log;
       window.addEventListener("keydown", (e) => log.push(e.defaultPrevented)); // after the boot's
@@ -273,6 +283,7 @@ test.describe("review fixes", () => {
     await expect(page.locator("#main")).toHaveAttribute("inert", "");
     await page.keyboard.press("a");
     await expect(page.locator("#boot")).toHaveAttribute("data-leaving", "");
+    await page.clock.runFor(1000); // the 160ms skip fade runs on the paused page clock
     await expect(html).not.toHaveAttribute("data-boot", "1");
   });
 

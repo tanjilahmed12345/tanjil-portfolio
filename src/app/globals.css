@@ -4384,3 +4384,1111 @@
     }
   }
 }
+
+/* ------------------------------------------------------------------------------------------
+   Rank-band data colours (Codeforces conventions: gray, green, cyan, blue, violet, orange, red),
+   one token per band id in src/lib/rating.ts (a unit test keeps them in step), used only as
+   subtle tints and label dots. The label text is always --text-2, so rank is never colour-only.
+   ------------------------------------------------------------------------------------------ */
+:root,
+:root[data-theme="dark"] {
+  --rank-newbie: #8a8a94;
+  --rank-pupil: #3dc47e;
+  --rank-specialist: #2cc4c0;
+  --rank-expert: #5c8dff;
+  --rank-candidate-master: #b57cff;
+  --rank-master: #f2b04a;
+  --rank-international-master: #ee8f3a;
+  --rank-grandmaster: #f06a6a;
+  --rank-international-grandmaster: #e8484d;
+  --rank-legendary-grandmaster: #d63a52;
+}
+:root[data-theme="light"] {
+  --rank-newbie: #80808a;
+  --rank-pupil: #1f8f4e;
+  --rank-specialist: #0e9a94;
+  --rank-expert: #2549e8;
+  --rank-candidate-master: #7a3fd1;
+  --rank-master: #b7791f;
+  --rank-international-master: #c2610f;
+  --rank-grandmaster: #c93a3a;
+  --rank-international-grandmaster: #b8262c;
+  --rank-legendary-grandmaster: #9c1c3a;
+}
+
+@layer components {
+  /* ---- E Competitive programming ---- */
+
+  .cp {
+    display: grid;
+    gap: 0;
+  }
+
+  .cp-label {
+    margin: 0 0 1rem;
+    color: var(--text-3);
+    font-weight: 500;
+  }
+
+  .cp-top {
+    display: grid;
+    gap: 1.25rem;
+    margin-bottom: clamp(3rem, 2rem + 3vw, 4.5rem);
+  }
+
+  @media (min-width: 64rem) {
+    .cp-top {
+      grid-template-columns: minmax(0, 1fr) 15rem;
+      column-gap: 1.5rem;
+      row-gap: 1.5rem;
+      align-items: start;
+    }
+  }
+
+  .rg-card {
+    min-width: 0;
+    padding: 1.1rem 0.75rem 0.5rem 0.75rem;
+    border: var(--hairline) solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface-1);
+  }
+
+  @media (min-width: 48rem) {
+    .rg-card {
+      padding: 1.25rem 1.25rem 0.75rem;
+    }
+  }
+
+  .rg-card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0 0.25rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .rg-card-head h3,
+  .rg-card-head p {
+    margin: 0;
+  }
+
+  .rg-card-head h3 {
+    color: var(--text-3);
+    font-weight: 500;
+  }
+
+  .rg-card-range {
+    color: var(--text-1);
+  }
+
+  /* The graph and its readout. The wrapper is the size container: below 25rem (400px) the readout
+     is docked in a strip under the plot (see .rg-tip), above it floats beside the marker. */
+  .rg-wrap {
+    position: relative;
+    container: rg / inline-size;
+  }
+
+  /* The graph box: fixed height per breakpoint, margins reserved for the axes. */
+  .rg {
+    --rg-h: 260px;
+    --rg-l: 34px;
+    --rg-r: 78px;
+    position: relative;
+    height: var(--rg-h);
+  }
+
+  @media (min-width: 48rem) {
+    .rg {
+      --rg-l: 46px;
+      --rg-r: 112px;
+    }
+  }
+
+  /* 360px wherever the readout floats (card from 25rem): a 300px plot always has room above or
+     below the marker for it (readout at most ~125px tall, so 2 x 125 + 2 x 10 gap < 300).
+     Narrower cards dock the readout and keep 260px. The same 25rem decides the readout mode
+     below (measured: with a 17rem readout every contest has a clear in-plot spot from a 367px
+     card up, so 400px leaves about 34px of plot width to spare). */
+  @container rg (min-width: 25rem) {
+    .rg {
+      --rg-h: 360px;
+    }
+  }
+
+  .rg-plot {
+    position: absolute;
+    top: 28px;
+    bottom: 32px;
+    left: var(--rg-l);
+    right: var(--rg-r);
+  }
+
+  .rg-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  /* Every band id gets its colour through --band; an id without a token stays neutral. */
+  .rg-band,
+  .rg-band-label {
+    --band: var(--text-3);
+    --band-tint: 7%;
+  }
+  .rg [data-band="newbie"] {
+    --band: var(--rank-newbie);
+    --band-tint: 5%;
+  }
+  .rg [data-band="pupil"] {
+    --band: var(--rank-pupil);
+  }
+  .rg [data-band="specialist"] {
+    --band: var(--rank-specialist);
+  }
+  .rg [data-band="expert"] {
+    --band: var(--rank-expert);
+    --band-tint: 11%;
+  }
+  .rg [data-band="candidate-master"] {
+    --band: var(--rank-candidate-master);
+  }
+  .rg [data-band="master"] {
+    --band: var(--rank-master);
+  }
+  .rg [data-band="international-master"] {
+    --band: var(--rank-international-master);
+  }
+  .rg [data-band="grandmaster"] {
+    --band: var(--rank-grandmaster);
+  }
+  .rg [data-band="international-grandmaster"] {
+    --band: var(--rank-international-grandmaster);
+  }
+  .rg [data-band="legendary-grandmaster"] {
+    --band: var(--rank-legendary-grandmaster);
+  }
+  .rg-band {
+    fill: color-mix(in srgb, var(--band) var(--band-tint), transparent);
+  }
+
+  .rg-grid,
+  .rg-guide,
+  .rg-axis,
+  .rg-drop,
+  .rg-line {
+    vector-effect: non-scaling-stroke;
+    fill: none;
+  }
+  .rg-grid {
+    stroke: color-mix(in srgb, var(--line) 55%, transparent);
+    stroke-width: 1;
+    stroke-dasharray: 1 4;
+  }
+  .rg-guide {
+    stroke: var(--line-strong);
+    stroke-width: 1;
+  }
+  .rg-axis {
+    stroke: var(--line-strong);
+    stroke-width: 1;
+  }
+  .rg-drop {
+    stroke: var(--accent);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+    opacity: 0.7;
+  }
+  .rg-line {
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .rg-ylabel,
+  .rg-xlabel,
+  .rg-band-label {
+    position: absolute;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 1;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+  .rg-ylabel {
+    right: calc(100% + 7px);
+    transform: translateY(-50%);
+    color: var(--text-3);
+  }
+  .rg-xlabel {
+    top: calc(100% + 9px);
+    transform: translateX(-50%);
+    color: var(--text-3);
+  }
+  .rg-band-label {
+    left: calc(100% + 10px);
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--text-2);
+  }
+  .rg-band-dot {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: var(--radius-full);
+    background: var(--band);
+  }
+
+  /* Phones: the rank name carries the meaning, so the dot goes and the plot gets the room. */
+  @media (max-width: 29.99rem) {
+    .rg {
+      --rg-l: 32px;
+      --rg-r: 62px;
+    }
+    .rg-band-dot {
+      display: none;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .rg-ylabel,
+    .rg-xlabel,
+    .rg-band-label {
+      font-size: 11px;
+    }
+    .rg-band-label {
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      gap: 7px;
+    }
+  }
+
+  .rg-peak {
+    position: absolute;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-base) var(--ease-out);
+  }
+  .rg-peak-ring {
+    position: absolute;
+    left: -6px;
+    top: -6px;
+    box-sizing: border-box;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--accent);
+    border-radius: var(--radius-full);
+    background: var(--bg);
+  }
+  .rg-peak-ring[data-latest]::after {
+    content: "";
+    position: absolute;
+    inset: 1.5px;
+    border-radius: var(--radius-full);
+    background: var(--accent);
+  }
+  .rg-peak-pill {
+    position: absolute;
+    bottom: 12px;
+    left: 0;
+    transform: translateX(-50%);
+    padding: 5px 8px;
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft);
+    color: var(--accent);
+    white-space: nowrap;
+    letter-spacing: 0.02em;
+  }
+  .rg-peak[data-align="end"] .rg-peak-pill {
+    left: auto;
+    right: -6px;
+    transform: none;
+  }
+  .rg-peak[data-align="start"] .rg-peak-pill {
+    left: -6px;
+    transform: none;
+  }
+  .rg-latest {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    margin: -3px 0 0 -3px;
+    border-radius: var(--radius-full);
+    background: var(--accent);
+    pointer-events: none;
+  }
+
+  /* Draw on scroll. The default (no JS, reduced motion, hydration failure) is fully drawn. With JS
+     and motion the line and area are revealed through an SVG clip rect whose x and width the
+     island sets as attributes (the visible fraction of the plot width equals the scroll progress at
+     any width; an attribute change repaints the clip in every engine). The peak ring and the latest
+     dot follow the reveal through data-peak / data-end. */
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-js]:not([data-reveal-all]) .rg-reveal {
+      clip-path: url(#rg-reveal-clip);
+    }
+    html[data-js]:not([data-reveal-all]) .rg-drop {
+      opacity: 0;
+    }
+    html[data-js]:not([data-reveal-all]) .rg:not([data-peak]) .rg-peak {
+      opacity: 0;
+    }
+    html[data-js]:not([data-reveal-all]) .rg:not([data-end]) .rg-latest {
+      opacity: 0;
+    }
+    html[data-js]:not([data-reveal-all]) .rg[data-peak] .rg-drop {
+      opacity: 0.7;
+      transition: opacity var(--dur-base) var(--ease-out);
+    }
+  }
+
+  /* Scrub layer */
+  .rg-surface {
+    z-index: 2;
+    touch-action: pan-y;
+    cursor: crosshair;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    border-radius: 2px;
+  }
+  html:not([data-js]) .rg-surface {
+    display: none;
+  }
+  .rg-surface:focus-visible {
+    outline: var(--ring-width) solid var(--focus);
+    outline-offset: 4px;
+  }
+  .rg-cross,
+  .rg-dot,
+  .rg-tip {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--dur-instant) var(--ease-out);
+  }
+  .rg-cross {
+    bottom: 0;
+    width: 1px;
+    margin-left: -0.5px;
+    background: var(--text-2);
+  }
+  .rg-dot {
+    box-sizing: border-box;
+    width: 11px;
+    height: 11px;
+    margin: -5.5px 0 0 -5.5px;
+    border: 2px solid var(--bg);
+    border-radius: var(--radius-full);
+    background: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  /* The readout. Wide plots: a floating box (left/top 0, moved by transform; the island picks a
+     spot clear of the marker). Narrow plots (container under 25rem): the same element becomes a
+     strip in normal flow under the plot, always reserved so nothing shifts. */
+  .rg-tip {
+    width: 17rem;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    border: var(--hairline) solid var(--line-strong);
+    border-radius: 8px;
+    background: var(--surface-3);
+    box-shadow: var(--shadow-float);
+    z-index: var(--z-tooltip);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text-2);
+  }
+  .rg-tip-hint {
+    display: none;
+  }
+  .rg-tip p {
+    margin: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  /* The name wraps (two lines reserved so the box does not jump while scrubbing; a third line is
+     rare and fits inside the plot). */
+  .rg-tip p.rg-tip-name {
+    min-height: calc(2 * 1.35em);
+    overflow: visible;
+    white-space: normal;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.35;
+    font-weight: 500;
+    color: var(--text-1);
+  }
+  .rg-tip-change {
+    color: var(--text-1);
+  }
+  .rg-tip-band {
+    color: var(--text-2);
+  }
+  .rg-wrap[data-active] .rg-cross,
+  .rg-wrap[data-active] .rg-dot,
+  .rg-wrap[data-active] .rg-tip {
+    opacity: 1;
+  }
+  html:not([data-js]) .rg-tip {
+    display: none;
+  }
+
+  @container rg (max-width: 24.99rem) {
+    .rg-tip {
+      --rg-dock: 1;
+      position: relative;
+      display: grid;
+      /* name (3 lines) + date line + change/band line, plus padding and border: never changes */
+      min-height: calc(3 * 1.35 * 13px + 2 * 1.5 * 12px + 22px + 2 * var(--hairline));
+      width: auto;
+      margin: 0.4rem 0.25rem 0.5rem;
+      padding: 10px 12px;
+      border-color: var(--line);
+      background: var(--surface-2);
+      box-shadow: none;
+      opacity: 1;
+      transform: none !important;
+      z-index: auto;
+    }
+    .rg-tip > * {
+      grid-area: 1 / 1;
+    }
+    .rg-tip-hint {
+      display: flex;
+      align-items: center;
+      color: var(--text-3);
+    }
+    .rg-hint-touch {
+      display: none;
+    }
+    @media (hover: none) {
+      .rg-hint-touch {
+        display: inline;
+      }
+      .rg-hint-fine {
+        display: none;
+      }
+    }
+    .rg-tip-body {
+      visibility: hidden;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      column-gap: 1rem;
+    }
+    .rg-wrap[data-active] .rg-tip-body {
+      visibility: visible;
+    }
+    .rg-wrap[data-active] .rg-tip-hint {
+      visibility: hidden;
+    }
+    .rg-tip-name,
+    .rg-tip-meta {
+      flex: 0 0 100%;
+    }
+    .rg-tip p.rg-tip-name {
+      min-height: calc(3 * 1.35em);
+    }
+    .rg-tip-change,
+    .rg-tip-band {
+      flex: 0 1 auto;
+      max-width: 100%;
+    }
+    .rg-tip p.rg-tip-change {
+      order: 1;
+    }
+    .rg-tip p.rg-tip-band {
+      order: 2;
+      margin-left: auto;
+    }
+  }
+
+  /* On the narrowest cards the change and the band may wrap onto two lines: reserve that too. */
+  @container rg (max-width: 17.49rem) {
+    .rg-tip {
+      min-height: calc(3 * 1.35 * 13px + 3 * 1.5 * 12px + 22px + 2 * var(--hairline));
+    }
+  }
+
+  /* Stats */
+  .rg-stats-wrap {
+    min-width: 0;
+  }
+  .rg-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+    border: var(--hairline) solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface-1);
+    overflow: hidden;
+  }
+  .rg-stat {
+    padding: 1rem 1.1rem 1.1rem;
+    border-bottom: var(--hairline) solid var(--line);
+  }
+  .rg-stat:nth-child(odd) {
+    border-right: var(--hairline) solid var(--line);
+  }
+  .rg-stat:nth-last-child(-n + 2) {
+    border-bottom: 0;
+  }
+  .rg-stat dt {
+    margin: 0 0 0.6rem;
+    color: var(--text-3);
+  }
+  .rg-stat dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.6rem;
+    margin: 0;
+  }
+  .rg-stat-value {
+    font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums slashed-zero;
+    color: var(--text-1);
+  }
+  .rg-stat-rank {
+    color: var(--accent);
+    letter-spacing: 0.06em;
+  }
+
+  @media (min-width: 64rem) {
+    .rg-stats {
+      grid-template-columns: 1fr;
+    }
+    .rg-stat,
+    .rg-stat:nth-child(odd) {
+      border-right: 0;
+      border-bottom: var(--hairline) solid var(--line);
+    }
+    .rg-stat:nth-last-child(-n + 2) {
+      border-bottom: var(--hairline) solid var(--line);
+    }
+    .rg-stat:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  /* Rating by year */
+  .rg-years-wrap,
+  .rg-note-wrap {
+    min-width: 0;
+  }
+  .rg-table-scroll {
+    overflow-x: auto;
+  }
+  .rg-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums slashed-zero;
+  }
+  .rg-table caption {
+    padding: 0 0 0.75rem;
+    text-align: left;
+    color: var(--text-3);
+    font-weight: 500;
+  }
+  .rg-table th,
+  .rg-table td {
+    padding: 0.55rem 0.75rem;
+    border-bottom: var(--hairline) solid var(--line);
+    text-align: right;
+    font-weight: 400;
+    color: var(--text-2);
+  }
+  .rg-table thead th {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    font-weight: 500;
+  }
+  .rg-table th:first-child,
+  .rg-table td:first-child {
+    padding-left: 0;
+    text-align: left;
+  }
+  /* Phones: the five columns must fit a 320px screen without a sideways scroll (a scroller that
+     keyboard users cannot reach fails axe), so tighten the cells and the header tracking. */
+  @media (max-width: 29.99rem) {
+    .rg-table th,
+    .rg-table td {
+      padding-inline: 0.35rem;
+    }
+    .rg-table th:first-child,
+    .rg-table td:first-child {
+      padding-left: 0;
+    }
+    .rg-table th:last-child,
+    .rg-table td:last-child {
+      padding-right: 0;
+    }
+    .rg-table thead th {
+      letter-spacing: 0.02em;
+    }
+  }
+  .rg-table tbody th {
+    color: var(--text-1);
+  }
+  .rg-note {
+    margin: 0;
+    color: var(--text-3);
+    line-height: 1.7;
+  }
+  @media (min-width: 64rem) {
+    .rg-note {
+      padding-top: 2.2rem;
+    }
+  }
+  .rg-note-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    color: var(--text-2);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 3px;
+    transition:
+      color var(--dur-fast) var(--ease-out),
+      text-decoration-color var(--dur-fast) var(--ease-out);
+  }
+  .rg-note-link:hover {
+    color: var(--accent);
+    text-decoration-color: currentColor;
+  }
+  .rg-note-arrow {
+    width: 0.9em;
+    height: 0.9em;
+  }
+
+  /* Achievements */
+  .ach-list {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0 0 clamp(3rem, 2rem + 3vw, 4.5rem);
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 48rem) {
+    .ach-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+  }
+  .ach-item {
+    display: flex;
+  }
+  .ach-card {
+    position: relative;
+    display: grid;
+    flex: 1;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    column-gap: 0.5rem;
+    row-gap: 0.75rem;
+    align-content: start;
+    padding: 1.25rem;
+    border: var(--hairline) solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface-1);
+    color: var(--text-2);
+    text-decoration: none;
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      background-color var(--dur-fast) var(--ease-out);
+  }
+  a.ach-card:hover {
+    border-color: var(--line-strong);
+    background: var(--surface-2);
+  }
+  a.ach-card:focus-visible {
+    outline-offset: 2px;
+  }
+  .ach-index {
+    padding-top: 0.2rem;
+    color: var(--text-3);
+  }
+  .ach-text {
+    margin: 0;
+    font-size: clamp(1rem, 0.95rem + 0.14vw, 1.0625rem);
+    line-height: 1.6;
+    letter-spacing: -0.006em;
+  }
+  .ach-host {
+    grid-column: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    justify-self: start;
+    color: var(--text-3);
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+  .ach-arrow {
+    width: 0.95em;
+    height: 0.95em;
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+  a.ach-card:hover .ach-host {
+    color: var(--accent);
+  }
+  a.ach-card:hover .ach-arrow {
+    transform: translate(2px, -2px);
+  }
+  .ach-card .mark-title {
+    color: var(--text-1);
+  }
+  .ach-card .mark-figure {
+    color: var(--text-1);
+  }
+
+  /* Profiles */
+  .prof-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .prof-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    padding: 0 0.9rem 0 0.6rem;
+    border: var(--hairline) solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface-1);
+    color: var(--text-1);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      background-color var(--dur-fast) var(--ease-out);
+  }
+  .prof-chip:hover {
+    border-color: var(--line-strong);
+    background: var(--surface-2);
+  }
+  .prof-tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: var(--logo-tile);
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+  .prof-tile img {
+    width: 1.5rem;
+    height: 1.5rem;
+    object-fit: contain;
+  }
+  .prof-arrow {
+    width: 0.95rem;
+    height: 0.95rem;
+    color: var(--text-3);
+    transition:
+      transform var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+  .prof-chip:hover .prof-tile {
+    transform: translateY(-1px);
+  }
+  .prof-chip:hover .prof-arrow {
+    color: var(--accent);
+    transform: translate(2px, -2px);
+  }
+
+  /* ---- F Publications ---- */
+
+  .pub-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: var(--hairline) solid var(--line);
+  }
+  .pub-item {
+    border-bottom: var(--hairline) solid var(--line);
+  }
+  .pub-row {
+    display: grid;
+    gap: 0.9rem;
+    padding: 1.75rem 0.75rem;
+    color: inherit;
+    text-decoration: none;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+  @media (min-width: 48rem) {
+    .pub-row {
+      grid-template-columns: 4rem minmax(0, 1fr) 10rem;
+      gap: 0 1rem;
+      padding: 2.25rem 1rem;
+    }
+  }
+  .pub-row:hover {
+    background: var(--surface-1);
+  }
+  .pub-row:focus-visible {
+    outline-offset: -2px;
+  }
+  .pub-index {
+    color: var(--text-3);
+    padding-top: 0.45rem;
+  }
+  @media (max-width: 47.99rem) {
+    .pub-index {
+      display: none;
+    }
+  }
+  .pub-body {
+    display: block;
+    min-width: 0;
+  }
+  .pub-title {
+    margin: 0;
+    max-width: 60ch;
+    color: var(--text-1);
+    text-wrap: pretty;
+  }
+  .pub-title-text {
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    text-decoration-color: transparent;
+  }
+  .pub-row:hover .pub-title-text,
+  .pub-row:focus-visible .pub-title-text {
+    text-decoration-color: currentColor;
+  }
+  .pub-authors {
+    margin: 0.9rem 0 0;
+    max-width: 72ch;
+    color: var(--text-2);
+  }
+  .pub-me {
+    color: var(--text-1);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  .pub-venue {
+    margin: 0.6rem 0 0;
+    color: var(--text-3);
+  }
+  .pub-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    align-self: start;
+    justify-self: start;
+    padding-top: 0.45rem;
+    color: var(--text-2);
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+  @media (min-width: 48rem) {
+    .pub-link {
+      justify-self: end;
+    }
+  }
+  .pub-arrow {
+    width: 1em;
+    height: 1em;
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+  .pub-row:hover .pub-link {
+    color: var(--accent);
+  }
+  .pub-row:hover .pub-arrow {
+    transform: translate(2px, -2px);
+  }
+
+  /* ---- G Education & Leadership ---- */
+
+  .eg {
+    display: grid;
+    gap: clamp(3rem, 2rem + 3vw, 4.5rem);
+  }
+  @media (min-width: 80rem) {
+    .eg {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 3.5rem;
+    }
+  }
+  .eg-col {
+    min-width: 0;
+  }
+
+  .edu-timeline {
+    --edu-node: 0.625rem;
+    --edu-x: 0.3125rem;
+    --edu-top: 0.4rem;
+    position: relative;
+  }
+  .edu-line {
+    position: absolute;
+    top: calc(var(--edu-top) + var(--edu-node) / 2);
+    bottom: 0.5rem;
+    left: var(--edu-x);
+    width: 1px;
+    margin-left: -0.5px;
+    background: var(--line-strong);
+  }
+  .edu-list {
+    display: grid;
+    gap: 2.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .edu-item {
+    position: relative;
+    padding-left: 2rem;
+  }
+  .edu-item p,
+  .edu-item h4 {
+    margin: 0;
+  }
+  .edu-node {
+    position: absolute;
+    left: 0;
+    top: var(--edu-top);
+    box-sizing: border-box;
+    width: var(--edu-node);
+    height: var(--edu-node);
+    border: var(--hairline) solid var(--border-control);
+    border-radius: var(--radius-full);
+    background: var(--bg);
+  }
+  .edu-node[data-current] {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+  .edu-dates {
+    color: var(--text-2);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+  .edu-institute {
+    margin-top: 0.4rem !important;
+    font-size: 1.125rem;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    font-weight: 640;
+    color: var(--text-1);
+  }
+  .edu-degree {
+    margin-top: 0.3rem !important;
+    color: var(--text-2);
+    line-height: 1.5;
+  }
+  .edu-note {
+    margin-top: 0.35rem !important;
+    font-weight: 500;
+    color: var(--text-1);
+  }
+  .edu-location {
+    margin-top: 0.4rem !important;
+    color: var(--text-3);
+  }
+
+  .lead-wrap {
+    container-type: inline-size;
+  }
+  .lead-grid {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @container (min-width: 34rem) {
+    .lead-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+  }
+  .lead-item {
+    display: flex;
+  }
+  .lead-card {
+    display: grid;
+    flex: 1;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    column-gap: 0.9rem;
+    align-content: start;
+    padding: 1.25rem;
+    border: var(--hairline) solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface-1);
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+  .lead-card > * {
+    grid-column: 2;
+    margin: 0;
+  }
+  .lead-icon {
+    grid-column: 1 !important;
+    grid-row: 1 / span 3;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: var(--hairline) solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface-2);
+    color: var(--text-2);
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+  .lead-card:hover {
+    border-color: var(--line-strong);
+  }
+  .lead-card:hover .lead-icon {
+    border-color: var(--accent);
+  }
+  .lead-role {
+    font-size: 1.125rem;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    font-weight: 640;
+    color: var(--text-1);
+  }
+  .lead-org {
+    margin-top: 0.25rem !important;
+    color: var(--text-2);
+  }
+  .lead-duration {
+    margin-top: 0.4rem !important;
+    color: var(--text-3);
+  }
+  .lead-desc {
+    margin-top: 0.9rem !important;
+    grid-column: 1 / -1 !important;
+    color: var(--text-2);
+  }
+}

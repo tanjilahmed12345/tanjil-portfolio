@@ -1,10 +1,13 @@
 import { Fragment, type ReactNode } from "react";
 import { CountUp } from "@/components/ui/CountUp";
 import { About } from "@/components/sections/About";
+import { Competitive } from "@/components/sections/Competitive";
+import { EducationLeadership } from "@/components/sections/EducationLeadership";
 import { Experience } from "@/components/sections/Experience";
 import { Hero } from "@/components/sections/Hero";
 import { Marquee } from "@/components/sections/Marquee";
 import { Projects } from "@/components/sections/Projects";
+import { Publications } from "@/components/sections/Publications";
 import { Stack } from "@/components/sections/Stack";
 import { Section } from "@/components/ui/Section";
 import { about } from "@/content/about";
@@ -42,15 +45,18 @@ const META: Record<string, ReactNode> = {
   contact: profile.availability,
 };
 
-// Section bodies by id. Sections without an entry stay empty shells until T8 and T9.
+// Section bodies by id. Sections without an entry stay empty shells until T9.
 const BODIES: Record<string, ReactNode> = {
   about: <About />,
   experience: <Experience />,
   projects: <Projects />,
   stack: <Stack />,
+  "competitive-programming": <Competitive />,
+  publications: <Publications />,
+  education: <EducationLeadership />,
 };
 
-// T7: hero, About, Experience, Projects, Stack (+ marquee). The remaining shells get content in T8 and T9.
+// T8: hero, A to G (+ marquee). Contact gets its content in T9.
 export default function Home() {
   return (
     <main id="main" tabIndex={-1}>

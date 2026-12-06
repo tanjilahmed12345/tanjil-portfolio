@@ -303,6 +303,9 @@ test.describe("submissions panel pause and focus", () => {
     await page.clock.install();
     await page.goto("/");
     await expect(panelOf(page)).toBeVisible();
+    // Time now moves only when `runFor` says so. Left running, real time keeps passing between the
+    // steps below (as much as the machine is loaded) and skews the schedule that is measured.
+    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 5000)));
     await page.waitForTimeout(400);
     await page.mouse.move(5, 5);
     const button = page.getByRole("button", { name: "Pause animation" });

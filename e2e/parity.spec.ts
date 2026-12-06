@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { about } from "../src/content/about";
+import { activities } from "../src/content/activities";
+import { education } from "../src/content/education";
+import { publications } from "../src/content/publications";
 import { experience } from "../src/content/experience";
 import { marqueeWords } from "../src/content/marquee";
 import { projects } from "../src/content/projects";
@@ -164,5 +167,47 @@ test.describe("parity: stack", () => {
       "Production Grade",
       "Feature-Rich",
     ]);
+  });
+});
+
+test.describe("parity: publications, education, activities (T8)", () => {
+  test.beforeEach(async ({ page }) => {
+    await skipBoot(page);
+    await page.goto("/");
+  });
+
+  test("F: 2 publications with title, authors (owner marked), venue and IEEE link", async ({
+    page,
+  }) => {
+    const rows = page.locator("#publications a.pub-row");
+    await expect(rows).toHaveCount(2);
+    for (const [i, pub] of publications.entries()) {
+      await expect(rows.nth(i)).toHaveAttribute("href", pub.link);
+      await expect(rows.nth(i)).toHaveAttribute("rel", "noopener noreferrer");
+      await expect(rows.nth(i).locator(".pub-title-text")).toHaveText(pub.title);
+      await expect(rows.nth(i).locator(".pub-authors")).toHaveText(pub.authors);
+      await expect(rows.nth(i).locator(".pub-authors strong")).toHaveText("Tanjil Ahmed");
+      await expect(rows.nth(i).locator(".pub-venue")).toHaveText(pub.venue);
+    }
+    await expect(page.locator("#publications h2")).toHaveText("Publications");
+  });
+
+  test("G: 3 education entries and 4 activities with duration and description", async ({
+    page,
+  }) => {
+    const edu = page.locator("#education .edu-item");
+    await expect(edu).toHaveCount(3);
+    await expect(edu.locator(".edu-institute")).toHaveText(education.map((e) => e.institute));
+    await expect(edu.locator(".edu-degree")).toHaveText(education.map((e) => e.degree));
+    await expect(edu.locator(".edu-location")).toHaveText(education.map((e) => e.location));
+    await expect(edu.nth(0).locator(".edu-dates")).toHaveText("2019 – 2024");
+    await expect(edu.nth(0).locator(".edu-note")).toHaveText("CGPA 3.80/4.00 (With Distinction)");
+    const cards = page.locator("#education .lead-card");
+    await expect(cards).toHaveCount(4);
+    await expect(cards.locator(".lead-role")).toHaveText(activities.map((a) => a.role));
+    await expect(cards.locator(".lead-org")).toHaveText(activities.map((a) => a.organization));
+    await expect(cards.locator(".lead-duration")).toHaveText(activities.map((a) => a.duration));
+    await expect(cards.locator(".lead-desc")).toHaveText(activities.map((a) => a.description));
+    await expect(page.locator("#education h2")).toContainText("Education & Leadership");
   });
 });

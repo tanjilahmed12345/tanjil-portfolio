@@ -33,18 +33,22 @@ async function settled(page: Page): Promise<number> {
   return last;
 }
 
-/** Scroll through the whole page in viewport steps so every observer fires. */
+/**
+ * Scroll through the whole page in viewport steps so every observer fires. Each step waits for two
+ * rendered frames in the page (IntersectionObserver entries are computed while a frame renders and
+ * delivered before the next one), so a loaded machine cannot skip past an element before it was
+ * sampled; nothing here depends on elapsed time.
+ */
 async function scrollThrough(page: Page): Promise<void> {
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
   const step = await page.evaluate(() => Math.floor(window.innerHeight * 0.6));
-  for (let y = 0; y <= height; y += step) {
-    await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
-    await page.waitForTimeout(60);
-  }
-  await page.evaluate(() =>
-    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }),
-  );
-  await page.waitForTimeout(150);
+  const scrollAndRender = (top: number) =>
+    page.evaluate(async (y) => {
+      window.scrollTo({ top: y, behavior: "instant" });
+      for (let i = 0; i < 2; i++) await new Promise((r) => requestAnimationFrame(r));
+    }, top);
+  for (let y = 0; y <= height; y += step) await scrollAndRender(y);
+  await scrollAndRender(await page.evaluate(() => document.documentElement.scrollHeight));
 }
 
 const sectionsNav = (page: Page) => page.getByRole("navigation", { name: "Sections", exact: true });
@@ -425,6 +429,7 @@ test.describe("reveal", () => {
     page,
   }, testInfo) => {
     test.skip(testInfo.project.name === "reduced-motion");
+    test.slow(); // a frame-by-frame scroll through the whole page
     await page.goto("/");
     await page.waitForLoadState("networkidle");
     // Elements under display:none (the chip at xl, the meta below sm) cannot intersect; ignore them.
@@ -439,6 +444,16 @@ test.describe("reveal", () => {
     expect(await page.locator("html").getAttribute("data-reveal-all")).toBeNull();
     await scrollThrough(page);
     await expect.poll(pending).toBe(0);
+    // The last elements were only just revealed: let their fade (and its delay) finish, then look.
+    await page.evaluate(async () => {
+      await Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a instanceof CSSTransition)
+          .map((a) => a.finished.catch(() => null)),
+      );
+      await new Promise((r) => requestAnimationFrame(r));
+    });
     const stillHidden = await page.evaluate(
       () =>
         Array.from(document.querySelectorAll("[data-reveal]")).filter(
@@ -520,6 +535,7 @@ test.describe("count-up", () => {
   }, testInfo) => {
     test.skip(testInfo.project.name === "reduced-motion");
     test.skip(testInfo.project.name === "mobile", "the meta line is hidden below 640px");
+    test.slow(); // a frame-by-frame scroll through the whole page
     await page.addInitScript(() => {
       const w = window as unknown as { __cls: number };
       w.__cls = 0;
@@ -537,7 +553,13 @@ test.describe("count-up", () => {
     const live = page.locator("#competitive-programming .count-up-stack > span:last-child");
     await scrollThrough(page);
     await page.locator("#competitive-programming").scrollIntoViewIfNeeded();
-    await expect(live).toHaveText(rated, { timeout: 3000 });
+    // The count starts once the motion chunk has loaded (as slow as the machine is) and takes 1.4s
+    // of in-page time after that: wait for the real final state, bounded by the test timeout.
+    await expect(live).toHaveText(rated, { timeout: 0 });
+    // A frame after the final text, so any shift it caused has been reported.
+    await page.evaluate(
+      () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+    );
     const cls = await page.evaluate(() => (window as unknown as { __cls: number }).__cls);
     expect(cls).toBeLessThanOrEqual(0.01);
   });

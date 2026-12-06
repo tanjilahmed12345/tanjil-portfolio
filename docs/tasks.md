@@ -160,8 +160,8 @@ Common rules for every task: read the spec sections named in the task and the ma
 - Commands: `npm run typecheck && npm run lint && npm test && npm run build && npm run test:e2e`
 
 ## T8 — Competitive programming (E), Publications (F), Education & Leadership (G)
-- Status: IN_PROGRESS
-- Current step: step 2 CODER (frontend-developer) implementing
+- Status: DONE
+- Current step: reviewer APPROVE; tester round 4: no product defect, two load-sensitive older tests fixed by orchestrator (boot key test holds the CSS exit animation; count-up test drops the load-dependent 2000ms end-to-end bound, keeps the 1.5s motion bound); full desktop suite green afterwards; committed. Untested: Safari/Firefox rendering of the graph clip reveal (check on the Vercel preview)
 - Tier: Standard | Coder: frontend-developer | Depends on: T3, T2
 - Spec: sections 5, 8.5 (render), 14; design.md (sections E, F, G)
 - Scope: `src/components/sections/{Competitive,Publications,EducationLeadership}.tsx`, `src/components/interactive/RatingGraph.tsx`, any `src/lib/rating.ts` additions needed by rendering (extend unit tests), `e2e/competitive.spec.ts`, parity additions.

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import liveJson from "@/content/codeforces-rating.json";
 import seedJson from "../fixtures/codeforces-rating.seed.json";
@@ -6,12 +7,17 @@ import {
   RANK_BANDS,
   bandsInDomain,
   buildSeries,
+  formatContestDate,
+  nearestIndex,
   nearestPoint,
   projectPath,
   projectPoints,
   rankFor,
+  ratingStats,
+  timeFraction,
   validateSnapshot,
   yearSummary,
+  yearTicks,
 } from "@/lib/rating";
 
 // Exact numeric assertions run against the frozen seed fixture (a byte copy of the snapshot as of
@@ -340,5 +346,145 @@ describe("yearSummary", () => {
       { year: 2020, contests: 1, start: 1400, end: 1400, peak: 1400 },
       { year: 2021, contests: 2, start: 1400, end: 1450, peak: 1500 },
     ]);
+  });
+});
+
+describe("graph helpers (T8)", () => {
+  it("ratingStats reads current, max, count and first from the series", async () => {
+    // Expectations come from the frozen seed series, not literals: the live snapshot is rewritten
+    // by `npm run cf:update`.
+    const last0 = series.points[series.points.length - 1]!;
+    expect(ratingStats(series)).toEqual({
+      current: last0.rating,
+      currentRank: rankFor(last0.rating).label,
+      max: Math.max(...series.points.map((p) => p.rating)),
+      contests: series.points.length,
+      first: series.points[0]!.rating,
+    });
+    expect(formatContestDate(1582455900)).toBe("Feb 23, 2020");
+    const first = series.points[0]!;
+    const last = series.points[series.points.length - 1]!;
+    const ticks = yearTicks(first.t, last.t);
+    expect(ticks.map((t) => t.year)).toEqual([2021, 2022, 2023, 2024, 2025]);
+    expect(yearTicks(10, 5)).toEqual([]);
+  });
+});
+
+describe("synthetic series (edge cases)", () => {
+  const utc = (iso: string) => Date.parse(iso) / 1000;
+  const finite = (n: number) => Number.isFinite(n);
+
+  it("a single contest: series, stats, projection, summary and ticks are all finite", () => {
+    const one = buildSeries(snap([change(utc("2022-05-05T10:00:00Z"), 0, 1500, 7)]));
+    expect(one.points).toHaveLength(1);
+    expect(one.min).toBe(1500);
+    expect(one.max).toBe(1500);
+    expect(one.peakIndex).toBe(0);
+    expect(one.domain).toEqual([1400, 1600]);
+    expect(ratingStats(one)).toEqual({
+      current: 1500,
+      currentRank: "Specialist",
+      max: 1500,
+      contests: 1,
+      first: 1500,
+    });
+    const [pt] = projectPoints(one.points, 1000, 400, 0, one.domain);
+    expect(finite(pt!.x) && finite(pt!.y)).toBe(true);
+    expect(projectPath(one.points, 1000, 400, 0, one.domain)).not.toMatch(/NaN|Infinity/);
+    expect(yearSummary(one.points)).toEqual([
+      { year: 2022, contests: 1, start: 1500, end: 1500, peak: 1500 },
+    ]);
+    const t = one.points[0]!.t;
+    expect(yearTicks(t, t)).toEqual([]);
+  });
+
+  it("flat ratings: peak is the last contest, delta 0, y inside the box", () => {
+    const flat = buildSeries(
+      snap([change(100, 0, 1400, 1), change(200, 1400, 1400, 2), change(300, 1400, 1400, 3)]),
+    );
+    expect(flat.min).toBe(1400);
+    expect(flat.max).toBe(1400);
+    expect(flat.peakIndex).toBe(2);
+    expect(flat.points.map((p) => p.delta)).toEqual([1400, 0, 0]);
+    const projected = projectPoints(flat.points, 1000, 400, 0, flat.domain);
+    for (const p of projected) {
+      expect(finite(p.x) && finite(p.y)).toBe(true);
+      expect(p.y).toBeGreaterThanOrEqual(0);
+      expect(p.y).toBeLessThanOrEqual(400);
+    }
+    expect(new Set(projected.map((p) => p.y)).size).toBe(1);
+  });
+
+  it("t0 === t1 (all contests at one time) projects to the left edge without NaN", () => {
+    const same = buildSeries(snap([change(500, 0, 1300, 1), change(500, 1300, 1350, 2)]));
+    const projected = projectPoints(same.points, 1000, 400, {
+      top: 0,
+      right: 10,
+      bottom: 0,
+      left: 25,
+    });
+    expect(projected.map((p) => p.x)).toEqual([25, 25]);
+    expect(projected.every((p) => finite(p.y))).toBe(true);
+    expect(timeFraction(500, 500, 500)).toBe(0);
+    expect(timeFraction(150, 100, 200)).toBe(0.5);
+    expect(timeFraction(100, 100, 200)).toBe(0);
+    expect(timeFraction(200, 100, 200)).toBe(1);
+  });
+
+  it("yearTicks includes a tick that falls exactly on either end of the range", () => {
+    const jan21 = utc("2021-01-01T00:00:00Z");
+    const jan23 = utc("2023-01-01T00:00:00Z");
+    expect(yearTicks(jan21, jan23).map((t) => t.year)).toEqual([2021, 2022, 2023]);
+    expect(yearTicks(jan21 + 1, jan23 - 1).map((t) => t.year)).toEqual([2022]);
+    expect(yearTicks(jan21, jan21)).toEqual([{ year: 2021, t: jan21 }]);
+  });
+
+  it("ratingStats throws on an empty series", () => {
+    expect(() =>
+      ratingStats({ points: [], min: 0, max: 0, peakIndex: 0, domain: [0, 100] }),
+    ).toThrow(/empty series/);
+  });
+
+  it("nearestIndex agrees with nearestPoint and reports -1 when there is no answer", () => {
+    const pts = [{ x: 0 }, { x: 10 }, { x: 30 }];
+    expect(nearestIndex(pts, -5)).toBe(0);
+    expect(nearestIndex(pts, 4)).toBe(0);
+    expect(nearestIndex(pts, 6)).toBe(1);
+    expect(nearestIndex(pts, 19)).toBe(1);
+    expect(nearestIndex(pts, 21)).toBe(2);
+    expect(nearestIndex(pts, 999)).toBe(2);
+    expect(nearestIndex([], 1)).toBe(-1);
+    expect(nearestIndex(pts, Number.NaN)).toBe(-1);
+    for (const x of [0, 3, 12, 18, 25, 40])
+      expect(nearestPoint(pts, x)).toBe(pts[nearestIndex(pts, x)]);
+  });
+});
+
+describe("rank colour tokens", () => {
+  const css = readFileSync("src/app/globals.css", "utf8");
+  // the two theme blocks that declare the --rank-* tokens
+  const darkBlock =
+    /:root,\s*:root\[data-theme="dark"\]\s*\{([^}]*--rank-[^}]*)\}/.exec(css)?.[1] ?? "";
+  const lightBlock = /:root\[data-theme="light"\]\s*\{([^}]*--rank-[^}]*)\}/.exec(css)?.[1] ?? "";
+
+  it("every band id in RANK_BANDS has a --rank-<id> token in both themes", () => {
+    expect(darkBlock).not.toBe("");
+    expect(lightBlock).not.toBe("");
+    for (const b of RANK_BANDS) {
+      expect(darkBlock, `dark ${b.id}`).toMatch(
+        new RegExp(`--rank-${b.id}:\\s*#[0-9a-f]{6};`, "i"),
+      );
+      expect(lightBlock, `light ${b.id}`).toMatch(
+        new RegExp(`--rank-${b.id}:\\s*#[0-9a-f]{6};`, "i"),
+      );
+    }
+  });
+
+  it("the graph maps every band id to its token and defaults to a neutral colour", () => {
+    for (const b of RANK_BANDS) {
+      expect(css, b.id).toContain(`.rg [data-band="${b.id}"]`);
+      expect(css, b.id).toContain(`--band: var(--rank-${b.id});`);
+    }
+    expect(css).toMatch(/--band: var\(--text-3\);/);
   });
 });
